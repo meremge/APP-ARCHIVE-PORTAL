@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APPS // TERMINAL - Portfolio Portal</title>
+  <style>
+    :root {
+      --bg-color: #07090e;
+      --surface-color: #0d121d;
+      --surface-hover: #131b2b;
+      --border-color: #1f2d47;
+      --neon-cyan: #00f0ff;
+      --neon-blue: #3b82f6;
+      --neon-purple: #b829ea;
+      --neon-green: #00ff88;
+      --neon-pink: #ff2a85;
+      --neon-amber: #ffb800;
+      --text-main: #e2e8f0;
+      --text-muted: #8492a6;
+      --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, Courier, monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      min-height: 100vh;
+      background-image: 
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      padding-bottom: 4rem;
+    }
+
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Header */
+    header {
+      padding: 3rem 0 2rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .terminal-prompt {
+      font-family: var(--font-mono);
+      color: var(--neon-green);
+      font-size: 0.85rem;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .blink {
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    h1 {
+      font-family: var(--font-mono);
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      background: linear-gradient(90deg, #ffffff, var(--neon-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 720px;
+    }
+
+    /* Filter & Guide Tabs */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-bottom: 2rem;
+    }
+
+    .filter-btn {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--neon-cyan);
+      color: var(--text-main);
+    }
+
+    .filter-btn.active {
+      background: rgba(0, 240, 255, 0.12);
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.25);
+    }
+
+    .filter-btn.guide-tab {
+      border-color: rgba(255, 184, 0, 0.45);
+      color: var(--neon-amber);
+      margin-left: auto;
+    }
+
+    .filter-btn.guide-tab:hover,
+    .filter-btn.guide-tab.active {
+      background: rgba(255, 184, 0, 0.14);
+      border-color: var(--neon-amber);
+      color: var(--neon-amber);
+      box-shadow: 0 0 12px rgba(255, 184, 0, 0.25);
+    }
+
+    /* Grid */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    /* Card */
+    .app-card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+    }
+
+    .app-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-purple));
+      opacity: 0.6;
+      transition: opacity 0.2s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--neon-cyan);
+      background: var(--surface-hover);
+      box-shadow: 0 8px 24px rgba(0, 240, 255, 0.12);
+    }
+
+    .app-card:hover::before {
+      opacity: 1;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .app-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .badge-pwa {
+      background: rgba(0, 240, 255, 0.12);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+    }
+
+    .badge-webapp {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.45);
+    }
+
+    .badge-apk {
+      background: rgba(0, 255, 136, 0.12);
+      color: var(--neon-green);
+      border: 1px solid rgba(0, 255, 136, 0.4);
+    }
+
+    .badge-win {
+      background: rgba(184, 41, 234, 0.15);
+      color: #df80ff;
+      border: 1px solid rgba(184, 41, 234, 0.45);
+    }
+
+    .badge-unity {
+      background: rgba(255, 42, 133, 0.14);
+      color: #ff6aa8;
+      border: 1px solid rgba(255, 42, 133, 0.45);
+    }
+
+    .badge-iot {
+      background: rgba(255, 184, 0, 0.14);
+      color: var(--neon-amber);
+      border: 1px solid rgba(255, 184, 0, 0.45);
+    }
+
+    .app-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tech-stack {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tech-tag {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #a0aec0;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Action Buttons */
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .btn-action {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      width: 100%;
+      padding: 0.72rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.83rem;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 5px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-pwa {
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+    }
+
+    .btn-pwa:hover {
+      background: var(--neon-cyan);
+      color: #05070a;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+    }
+
+    .btn-webapp {
+      background: rgba(59, 130, 246, 0.12);
+      color: #60a5fa;
+      border: 1px solid #60a5fa;
+    }
+
+    .btn-webapp:hover {
+      background: #60a5fa;
+      color: #05070a;
+      box-shadow: 0 0 15px rgba(96, 165, 250, 0.5);
+    }
+
+    .btn-apk {
+      background: rgba(0, 255, 136, 0.1);
+      color: var(--neon-green);
+      border: 1px solid var(--neon-green);
+    }
+
+    .btn-apk:hover {
+      background: var(--neon-green);
+      color: #05070a;
+      box-shadow: 0 0 15px rgba(0, 255, 136, 0.5);
+    }
+
+    .btn-win {
+      background: rgba(184, 41, 234, 0.12);
+      color: #df80ff;
+      border: 1px solid #df80ff;
+    }
+
+    .btn-win:hover {
+      background: #df80ff;
+      color: #05070a;
+      box-shadow: 0 0 15px rgba(223, 128, 255, 0.5);
+    }
+
+    /* Install Guide Section */
+    .guide-section {
+      display: none;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .guide-section.active {
+      display: flex;
+    }
+
+    .guide-card {
+      background: var(--surface-color);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--neon-amber);
+      border-radius: 8px;
+      padding: 1.75rem;
+    }
+
+    .guide-card.pwa-guide {
+      border-left-color: var(--neon-cyan);
+    }
+
+    .guide-card.windows-guide {
+      border-left-color: var(--neon-purple);
+    }
+
+    .guide-title {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      color: #ffffff;
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .guide-lead {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .step-list {
+      list-style: none;
+      counter-reset: step-counter;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .step-list li {
+      counter-increment: step-counter;
+      position: relative;
+      padding-left: 2.4rem;
+      font-size: 0.92rem;
+      color: var(--text-main);
+    }
+
+    .step-list li::before {
+      content: "0" counter(step-counter);
+      position: absolute;
+      left: 0;
+      top: 0.05rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--neon-amber);
+      background: rgba(255, 184, 0, 0.12);
+      border: 1px solid rgba(255, 184, 0, 0.4);
+      padding: 0.1rem 0.4rem;
+      border-radius: 4px;
+    }
+
+    .pwa-guide .step-list li::before {
+      color: var(--neon-cyan);
+      background: rgba(0, 240, 255, 0.12);
+      border-color: rgba(0, 240, 255, 0.4);
+    }
+
+    .windows-guide .step-list li::before {
+      color: #df80ff;
+      background: rgba(184, 41, 234, 0.15);
+      border-color: rgba(184, 41, 234, 0.45);
+    }
+
+    .highlight-term {
+      color: #ffffff;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.1rem 0.4rem;
+      border-radius: 3px;
+    }
+
+    .guide-note-box {
+      margin-top: 1.25rem;
+      padding: 0.9rem 1rem;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed var(--border-color);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* Footer & Trust Badge */
+    footer {
+      margin-top: 4rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--border-color);
+      text-align: center;
+    }
+
+    .trust-box {
+      display: inline-block;
+      background: rgba(13, 18, 29, 0.9);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1rem 1.5rem;
+      margin-bottom: 1rem;
+      max-width: 720px;
+    }
+
+    .trust-badge {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      letter-spacing: 0.03em;
+      margin-bottom: 0.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .trust-dot {
+      width: 8px;
+      height: 8px;
+      background-color: var(--neon-green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--neon-green);
+      display: inline-block;
+    }
+
+    .trust-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .footer-meta {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: #5c6b82;
+      margin-top: 0.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .filter-btn.guide-tab {
+        margin-left: 0;
+      }
+    }
+
+    @media (max-width: 480px) {
+      header {
+        padding: 2rem 0 1.5rem;
+      }
+      .app-grid {
+        grid-template-columns: 1fr;
+      }
+      .app-card, .guide-card {
+        padding: 1.25rem;
+      }
+      .trust-box {
+        padding: 0.9rem 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="terminal-prompt">
+        <span>root@portfolio:~$ ./launch_apps.sh</span>
+        <span class="blink">_</span>
+      </div>
+      <h1>APP ARCHIVE // PORTAL</h1>
+      <p class="subtitle">
+        開発したWebアプリ（PWA / Web App）、Android（APK）、Windows、Unityアプリの公開ポータル。<br>
+        Web版はブラウザで即時起動、ネイティブ版はGitHub Releasesから直接ダウンロード可能です。
+      </p>
+    </header>
+
+    <!-- カテゴリ＆ガイドタブ -->
+    <div class="filter-bar">
+      <button class="filter-btn active" data-filter="all">[ ALL ]</button>
+      <button class="filter-btn" data-filter="pwa">[ PWA ]</button>
+      <button class="filter-btn" data-filter="webapp">[ Web/App ]</button>
+      <button class="filter-btn" data-filter="apk">[ ANDROID APK ]</button>
+      <button class="filter-btn" data-filter="windows">[ WINDOWS ]</button>
+      <button class="filter-btn" data-filter="unity">[ UNITY ]</button>
+      <button class="filter-btn" data-filter="iot">[ IoT / C# ]</button>
+      <button class="filter-btn guide-tab" data-filter="guide">[ ? INSTALL GUIDE / 導入方法 ]</button>
+    </div>
+
+    <!-- アプリ一覧グリッド -->
+    <main class="app-grid" id="appGrid">
+
+      <!-- サンプル1: PWAアプリ -->
+      <article class="app-card" data-category="pwa">
+        <div>
+          <div class="card-header">
+            <h2 class="app-title">予約・シフト管理ツール</h2>
+            <span class="badge badge-pwa">PWA</span>
+          </div>
+          <p class="app-desc">
+            顧客の予約状況と固定スケジュールを一元管理するPWA対応Webアプリ。スマホのホーム画面に追加してネイティブ感覚で動作。
+          </p>
+          <div class="tech-stack">
+            <span class="tech-tag">JavaScript</span>
+            <span class="tech-tag">GAS</span>
+            <span class="tech-tag">PWA</span>
+          </div>
+        </div>
+        <a href="https://あなたのユーザー名.github.io/pwa-repo-1/" target="_blank" rel="noopener" class="btn-action btn-pwa">
+          &gt; LAUNCH PWA APP
+        </a>
+      </article>
+
+      <!-- サンプル2: 通常のWebアプリ（PWA化していないもの） -->
+      <article class="app-card" data-category="webapp">
+        <div>
+          <div class="card-header">
+            <h2 class="app-title">ブラウザツール・Webアプリ</h2>
+            <span class="badge badge-webapp">Web/App</span>
+          </div>
+          <p class="app-desc">
+            インストール不要でブラウザ上からすぐに使える標準Webアプリケーション。PC・スマホどちらのブラウザからでも動作。
+          </p>
+          <div class="tech-stack">
+            <span class="tech-tag">HTML / CSS</span>
+            <span class="tech-tag">JavaScript</span>
+            <span class="tech-tag">Web App</span>
+          </div>
+        </div>
+        <a href="https://あなたのユーザー名.github.io/web-repo-1/" target="_blank" rel="noopener" class="btn-action btn-webapp">
+          &gt; OPEN WEB APP
+        </a>
+      </article>
+
+      <!-- サンプル3: Android APK -->
+      <article class="app-card" data-category="apk">
+        <div>
+          <div class="card-header">
+            <h2 class="app-title">Android ネイティブツール</h2>
+            <span class="badge badge-apk">ANDROID APK</span>
+          </div>
+          <p class="app-desc">
+            Android実機向けにビルドしたネイティブアプリ。GitHub ReleasesからAPKファイルを直接ダウンロードしてインストール可能。
+          </p>
+          <div class="tech-stack">
+            <span class="tech-tag">Android</span>
+            <span class="tech-tag">C# / .NET</span>
+            <span class="tech-tag">APK</span>
+          </div>
+        </div>
+        <a href="https://github.com/あなたのユーザー名/このリポジトリ名/releases/download/v1.0/sample-app.apk" download class="btn-action btn-apk">
+          &#8595; DOWNLOAD .APK
+        </a>
+      </article>
+
+      <!-- サンプル4: Windows アプリ -->
+      <article class="app-card" data-category="windows">
+        <div>
+          <div class="card-header">
+            <h2 class="app-title">Windows デスクトップアプリ</h2>
+            <span class="badge badge-win">WINDOWS</span>
+          </div>
+          <p class="app-desc">
+            Windows PC向けに開発したデスクトップアプリケーション。Releasesから実行ファイル（ZIP / EXE / MSIX等）を直接取得可能。
+          </p>
+          <div class="tech-stack">
+            <span class="tech-tag">C#</span>
+            <span class="tech-tag">Windows</span>
+            <span class="tech-tag">.NET</span>
+          </div>
+        </div>
+        <a href="https://github.com/あなたのユーザー名/このリポジトリ名/releases/download/v1.0/windows-app.zip" download class="btn-action btn-win">
+          &#8595; DOWNLOAD FOR WINDOWS
+        </a>
+      </article>
+
+      <!-- サンプル5: Unity アプリ（Windows版 & Android版 2ボタン構成） -->
+      <article class="app-card" data-category="unity windows apk">
+        <div>
+          <div class="card-header">
+            <h2 class="app-title">Unity マルチプラットフォーム作品</h2>
+            <span class="badge badge-unity">UNITY</span>
+          </div>
+          <p class="app-desc">
+            Unityで開発したマルチプラットフォーム対応アプリ。PC（Windows版）とスマホ（Android APK版）のどちらでもプレイ・実行可能。
+          </p>
+          <div class="tech-stack">
+            <span class="tech-tag">Unity</span>
+            <span class="tech-tag">C#</span>
+            <span class="tech-tag">Windows</span>
+            <span class="tech-tag">Android APK</span>
+          </div>
+        </div>
+        <div class="btn-group">
+          <a href="https://github.com/あなたのユーザー名/このリポジトリ名/releases/download/v1.0/unity-win.zip" download class="btn-action btn-win">
+            &#8595; DOWNLOAD WINDOWS 版
+          </a>
+          <a href="https://github.com/あなたのユーザー名/このリポジトリ名/releases/download/v1.0/unity-android.apk" download class="btn-action btn-apk">
+            &#8595; DOWNLOAD ANDROID 版 (.APK)
+          </a>
+        </div>
+      </article>
+
+      <!-- サンプル6: IoT / C# -->
+      <article class="app-card" data-category="iot apk">
+        <div>
+          <div class="card-header">
+            <h2 class="app-title">IoT コントローラー</h2>
+            <span class="badge badge-iot">IoT / C#</span>
+          </div>
+          <p class="app-desc">
+            電子工作デバイスと連携して制御を行うクライアントアプリ。外部ハードウェアとの通信・状態監視を実装。
+          </p>
+          <div class="tech-stack">
+            <span class="tech-tag">C#</span>
+            <span class="tech-tag">IoT</span>
+            <span class="tech-tag">Hardware</span>
+          </div>
+        </div>
+        <a href="https://github.com/あなたのユーザー名/このリポジトリ名/releases/download/v1.0/iot-controller.apk" download class="btn-action btn-apk">
+          &#8595; DOWNLOAD .APK
+        </a>
+      </article>
+
+    </main>
+
+    <!-- 導入方法ガイド（別タブ切り替え表示） -->
+    <section class="guide-section" id="guideSection">
+
+      <!-- Android APK インストール手順 -->
+      <div class="guide-card">
+        <h2 class="guide-title">&#9888; Androidアプリ（.apk）のインストール手順</h2>
+        <p class="guide-lead">
+          Google Play ストアを経由せず、開発者から直接配布されるアプリ（通称：野良アプリ / サイドローディング）は、OSの標準セキュリティ機能により初回のみインストール制限の解除が必要です。
+        </p>
+        <ol class="step-list">
+          <li>
+            本ページの <span class="highlight-term">&#8595; DOWNLOAD .APK</span> ボタンを押して、スマホ本体に <code>.apk</code> ファイルをダウンロードします（「有害なファイルの可能性があります」と警告が出た場合は「ダウンロードを続行」を選択）。
+          </li>
+          <li>
+            ダウンロード完了通知、またはスマホの「Files（ファイル）」アプリ内にある <span class="highlight-term">ダウンロード</span> フォルダから、保存された <code>.apk</code> ファイルをタップします。
+          </li>
+          <li>
+            「セキュリティ上の理由から、このソースからの不明なアプリをインストールすることはできません」と表示されたら、<span class="highlight-term">設定</span> をタップします。
+          </li>
+          <li>
+            <span class="highlight-term">この提供元のアプリを許可</span> のスイッチを ON に切り替えて画面を戻し、<span class="highlight-term">インストール</span> を押すと完了です。
+          </li>
+        </ol>
+        <div class="guide-note-box">
+          <strong>※ インストール後のセキュリティについて：</strong> アプリの導入が完了したあと、先ほど ON にした「この提供元のアプリを許可」は元の OFF に戻しておいても、インストール済みのアプリは問題なく動作し続けます。
+        </div>
+      </div>
+
+      <!-- PWA インストール手順 -->
+      <div class="guide-card pwa-guide">
+        <h2 class="guide-title">&#9889; Webアプリ（PWA）をスマホのホーム画面に追加する方法</h2>
+        <p class="guide-lead">
+          PWA対応のWebアプリは、面倒なインストール制限の解除なしで、通常のアプリと同じようにホーム画面のアイコンから全画面で起動できます（通常の Web/App はそのままブラウザで動作します）。
+        </p>
+        <ol class="step-list">
+          <li>
+            <span class="highlight-term">&gt; LAUNCH PWA APP</span> を押して、スマホのブラウザ（Androidは Chrome / iPhoneは Safari）でアプリを開きます。
+          </li>
+          <li>
+            ブラウザのメニュー（Chromeは右上の <span class="highlight-term">&#8942;</span> 、Safariは画面下の <span class="highlight-term">共有アイコン</span> ）をタップします。
+          </li>
+          <li>
+            メニュー内の <span class="highlight-term">ホーム画面に追加</span> （または「アプリをインストール」）を選択すると、ホーム画面にアイコンが生成されます。
+          </li>
+        </ol>
+      </div>
+
+      <!-- PC / Windows 向け補足 -->
+      <div class="guide-card windows-guide">
+        <h2 class="guide-title">&#128187; PC（Windows）で配布アプリを実行する場合の補足</h2>
+        <p class="guide-lead">
+          Windows向けの個人開発アプリ（.exe 等）も、Microsoft Store 以外からダウンロードした場合は「Windows SmartScreen」の保護画面が表示されることがあります。
+        </p>
+        <ol class="step-list">
+          <li>
+            「Windows によって PC が保護されました」という青いポップアップが表示されたら、左側の <span class="highlight-term">詳細情報</span> をクリックします。
+          </li>
+          <li>
+            右下に表示される <span class="highlight-term">実行</span> ボタンをクリックするとアプリが起動します。
+          </li>
+        </ol>
+      </div>
+
+    </section>
+
+    <footer>
+      <div class="trust-box">
+        <div class="trust-badge">
+          <span class="trust-dot"></span>
+          <span>HOSTED &amp; DISTRIBUTED VIA GITHUB PAGES / RELEASES (A MICROSOFT COMPANY)</span>
+        </div>
+        <p class="trust-note">
+          本ページおよび配布ファイル（APK / Windows実行ファイル）は、すべて Microsoft 傘下の開発プラットフォーム「GitHub（GitHub Pages / GitHub Releases）」上で一元管理・配信されています。<br>
+          個人開発の野良アプリではありますが、怪しい外部アップローダー等は一切使用しておらず、安全な環境から直接ダウンロードいただけます。
+        </p>
+      </div>
+      <p class="footer-meta">STATUS: ONLINE // POWERED BY GITHUB (MICROSOFT)</p>
+    </footer>
+  </div>
+
+  <script>
+    // カテゴリ＆導入ガイドタブ切り替え処理
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    const appGrid = document.getElementById('appGrid');
+    const appCards = document.querySelectorAll('.app-card');
+    const guideSection = document.getElementById('guideSection');
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        const filter = btn.getAttribute('data-filter');
+
+        if (filter === 'guide') {
+          appGrid.style.display = 'none';
+          guideSection.classList.add('active');
+        } else {
+          guideSection.classList.remove('active');
+          appGrid.style.display = 'grid';
+
+          appCards.forEach(card => {
+            const categories = card.getAttribute('data-category').split(' ');
+            if (filter === 'all' || categories.includes(filter)) {
+              card.style.display = 'flex';
+            } else {
+              card.style.display = 'none';
+            }
+          });
+        }
+      });
+    });
+  </script>
+</body>
+</html>

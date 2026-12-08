@@ -521,7 +521,7 @@
         padding: 0.9rem 1rem;
       }
     }
-    /* ===== ?mode=store のときだけ適用される一般向けアプリストア風デザイン ===== */
+   /* ===== ?mode=store のときだけ適用されるストアリスト風CSS ===== */
 body[data-mode="store"] {
   background: #f4f6f9;
   background-image: none;
@@ -529,77 +529,100 @@ body[data-mode="store"] {
   font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
 }
 
-body[data-mode="store"] header {
-  border-bottom: 1px solid #e2e8f0;
-}
-
-body[data-mode="store"] h1 {
-  color: #0f172a;
+/* 白背景に溶ける見出し・テキストを濃い色に上書き */
+body[data-mode="store"] header,
+body[data-mode="store"] h1,
+body[data-mode="store"] h2,
+body[data-mode="store"] p {
+  color: #1e293b;
   text-shadow: none;
+  border-color: #e2e8f0;
 }
 
-/* ストア風アプリカード */
+/* 一覧を「縦にバーっと並ぶ1列リスト」にする */
+body[data-mode="store"] .apps-grid,
+body[data-mode="store"] .app-list,
+body[data-mode="store"] main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* 各カードを横長の「アプリ行（バー）」にする */
 body[data-mode="store"] .app-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  border-radius: 14px;
+  padding: 0.9rem 1.1rem;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 
-body[data-mode="store"] .app-card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+/* カード上部の装飾ラインがあれば消す */
+body[data-mode="store"] .app-card::before,
+body[data-mode="store"] .app-card::after {
+  display: none;
 }
 
-/* アプリのアイコン枠（画像代わりにFont Awesomeを入れる箱） */
+/* アイコン箱 */
 .store-icon-box {
-  display: none; /* 通常ポートフォリオでは隠す */
+  display: none;
 }
 
 body[data-mode="store"] .store-icon-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 14px;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
   background: linear-gradient(135deg, #3b82f6, #2563eb);
   color: #ffffff;
-  font-size: 1.4rem;
+  font-size: 1.3rem;
   flex-shrink: 0;
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
 }
 
-/* カテゴリ別のアイコン色（お好みでクラスを付けるだけ） */
 body[data-mode="store"] .store-icon-box.is-game {
   background: linear-gradient(135deg, #8b5cf6, #6d28d9);
-  box-shadow: 0 4px 10px rgba(109, 40, 217, 0.25);
 }
+
 body[data-mode="store"] .store-icon-box.is-tool {
   background: linear-gradient(135deg, #10b981, #059669);
-  box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
 }
 
-/* ストア表示のときはエンジニア向け技術タグを控えめにする */
+/* ストア表示のときは細かい技術タグは隠すか薄くする */
 body[data-mode="store"] .tech-tags {
-  opacity: 0.7;
-  font-size: 0.75rem;
+  display: none;
 }
 
-/* ストア風の「入手・開く」ボタン（丸いピル型） */
-body[data-mode="store"] .app-card a {
+/* 右側のアクションボタンを縮めずに横並びにする */
+body[data-mode="store"] .app-card a,
+body[data-mode="store"] .app-card button {
+  flex-shrink: 0;
+  margin-left: auto;
   background: #2563eb;
   color: #ffffff;
   border: none;
   border-radius: 999px;
+  padding: 0.5rem 1rem;
   font-weight: 600;
-  padding: 0.6rem 1.2rem;
-  text-align: center;
+  text-decoration: none;
 }
 
-body[data-mode="store"] .app-card a:hover {
-  background: #1d4ed8;
+/* スマホ幅ではボタンを下に折り返して窮屈さを防ぐ */
+@media (max-width: 600px) {
+  body[data-mode="store"] .app-card {
+    flex-wrap: wrap;
+  }
+  body[data-mode="store"] .app-card a,
+  body[data-mode="store"] .app-card button {
+    margin-left: 0;
+    width: 100%;
+    text-align: center;
+  }
 }
 
   </style>

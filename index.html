@@ -1628,15 +1628,18 @@ function focusTargetFromHash() {
 window.addEventListener('DOMContentLoaded', focusTargetFromHash);
 window.addEventListener('hashchange', focusTargetFromHash);
 
-   // URLの最後に ?q=タイトル が付いていたら自動検索して絞り込む
+// URLの最後に ?q=タイトル が付いていたら、アンダーバーを空白に変換して自動検索
 window.addEventListener('DOMContentLoaded', () => {
   const params = new URLSearchParams(window.location.search);
-  const query = params.get('q');
-  if (query && searchInput) {
-    searchInput.value = query;
+  const rawQuery = params.get('q');
+  if (rawQuery && searchInput) {
+    // アンダーバー（_）をすべて半角スペースに置換
+    const formattedQuery = rawQuery.replace(/_/g, ' ');
+    searchInput.value = formattedQuery;
     searchInput.dispatchEvent(new Event('input'));
   }
 });
+
  
   </script>
 </body>

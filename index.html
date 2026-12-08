@@ -1647,7 +1647,26 @@ window.addEventListener('DOMContentLoaded', () => {
   }
 });
 
- 
+ const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+function updateClearButton() {
+  if (!clearSearchBtn || !searchInput) return;
+  clearSearchBtn.style.display = searchInput.value.length > 0 ? 'block' : 'none';
+}
+
+if (searchInput) {
+  searchInput.addEventListener('input', updateClearButton);
+}
+
+if (clearSearchBtn && searchInput) {
+  clearSearchBtn.addEventListener('click', () => {
+    searchInput.value = '';
+    searchInput.dispatchEvent(new Event('input'));
+    updateClearButton();
+    searchInput.focus();
+  });
+}
+
   </script>
 </body>
 </html>

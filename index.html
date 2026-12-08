@@ -1628,6 +1628,16 @@ function focusTargetFromHash() {
 window.addEventListener('DOMContentLoaded', focusTargetFromHash);
 window.addEventListener('hashchange', focusTargetFromHash);
 
+   // URLの最後に ?q=タイトル が付いていたら自動検索して絞り込む
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get('q');
+  if (query && searchInput) {
+    searchInput.value = query;
+    searchInput.dispatchEvent(new Event('input'));
+  }
+});
+ 
   </script>
 </body>
 </html>

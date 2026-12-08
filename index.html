@@ -1589,6 +1589,45 @@
         }
       });
     });
+
+    // 1. キーワード検索
+const searchInput = document.getElementById('searchInput');
+if (searchInput) {
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLowerCase();
+    appCards.forEach(card => {
+      const text = card.textContent.toLowerCase();
+      card.style.display = text.includes(q) ? 'flex' : 'none';
+    });
+  });
+}
+
+// 2. URLの #ハッシュ で該当カードへスクロール＆強調
+function focusTargetFromHash() {
+  const hash = decodeURIComponent(window.location.hash.replace(/^#/, ''));
+  if (!hash) return;
+  const target = document.getElementById(hash);
+  if (!target) return;
+
+  // もしガイド表示中だったら一覧に戻す
+  if (typeof guideSection !== 'undefined' && guideSection) {
+    guideSection.classList.remove('active');
+    appGrid.style.display = 'grid';
+    appCards.forEach(c => (c.style.display = 'flex'));
+  }
+
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  target.style.borderColor = '#00f0ff';
+  target.style.boxShadow = '0 0 24px rgba(0, 240, 255, 0.45)';
+  setTimeout(() => {
+    target.style.borderColor = '';
+    target.style.boxShadow = '';
+  }, 2600);
+}
+
+window.addEventListener('DOMContentLoaded', focusTargetFromHash);
+window.addEventListener('hashchange', focusTargetFromHash);
+
   </script>
 </body>
 </html>

@@ -2173,7 +2173,6 @@ if (clearSearchBtn && searchInput) {
   const urlParams = new URLSearchParams(window.location.search);
   const isStoreMode = urlParams.get('mode') === 'store';
 
-  // 万が一以前 localStorage に残っていた場合もクリアし、?mode=store のときだけ有効化
   try { localStorage.removeItem('storeModeActive'); } catch (e) {}
   if (!isStoreMode) {
     document.body.removeAttribute('data-mode');
@@ -2252,7 +2251,6 @@ if (clearSearchBtn && searchInput) {
 
   const allCards = Array.from(document.querySelectorAll('.app-card'));
 
-  // カードごとの検索対象文字列（元の英語タイトルやタグも保持して検索できるようにする）
   allCards.forEach(card => {
     const heading = card.querySelector('h2, h3');
     const origTitle = heading && heading.dataset.origTitle ? heading.dataset.origTitle : '';
@@ -2261,36 +2259,7 @@ if (clearSearchBtn && searchInput) {
     card.dataset.searchHaystack = `${origTitle} ${catAttr} ${tagsText} ${card.textContent || ''}`.toLowerCase();
   });
 
-  function applyStoreSearchFilter(queryText) {
-    const terms = (queryText || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
-    if (terms.length === 0) {
-      allCards.forEach(c => {
-        c.classList.remove('store-search-hidden');
-        c.style.removeProperty('display');
-      });
-      return;
-    }
-    document.body.classList.add('results-visible');
-    document.body.classList.remove('guide-only-active');
-
-    allCards.forEach(card => {
-      const hay = card.dataset.searchHaystack || (card.textContent || '').toLowerCase();
-      const matched = terms.every(t => hay.includes(t));
-      card.classList.toggle('store-search-hidden', !matched);
-      card.style.display = matched ? '' : 'none';
-    });
-  }
-
-  function showResultsForTab(labelText) {
-    allCards.forEach(c => {
-      c.classList.remove('store-search-hidden');
-      c.style.removeProperty('display');
-    });
-    const origSearch = document.querySelector('#searchInput, input[type="search"], input[type="text"]');
-    const drawerSearch = document.getElementById('drawerSearchInput');
-    if (origSearch) origSearch.value = '';
-    if (drawerSearch) drawerSearch.value = '';
-
+  function setGuideModeByLabel(labelText) {
     document.body.classList.add('results-visible');
     if (labelText.includes('導入方法')) {
       document.body.classList.add('guide-only-active');
@@ -2299,8 +2268,12 @@ if (clearSearchBtn && searchInput) {
     }
   }
 
+  // 標準タブをクリックしたとき：元のフィルタ処理をそのまま動かし、表示パネル状態だけ同期
   tabButtons.forEach(btn => {
-    btn.addEventListener('click', () => showResultsForTab(btn.textContent.trim()));
+    btn.addEventListener('click', () => {
+      allCards.forEach(c => c.classList.remove('store-search-hidden'));
+      setGuideModeByLabel(btn.textContent.trim());
+    });
   });
 
   // 2. 各アプリカードの整形・複数ボタン保持・開閉
@@ -2434,37 +2407,24 @@ if (clearSearchBtn && searchInput) {
       searchBtn.classList.toggle('is-active', opened);
     });
 
-    // ループ防止フラグ付き検索同期＋直接フィルタ
-    const origSearch = document.querySelector('#searchInput, input[type="search"], input[type="text"]');
+    // 検索フィルタ（元の検索欄の挙動を壊さず、入力語に合うカードだけ表示）
+    const origSearch = document.querySelector('#searchInput, input[type="search"]:not(#drawerSearchInput), input[type="text"]:not(#drawerSearchInput)');
     const drawerSearch = document.getElementById('drawerSearchInput');
     let isSyncingSearch = false;
 
-    function runSearchSync(val) {
-      applyStoreSearchFilter(val);
-      if (origSearch && origSearch.value !== val) {
-        origSearch.value = val;
-        origSearch.dispatchEvent(new Event('input', { bubbles: true }));
-        origSearch.dispatchEvent(new Event('change', { bubbles: true }));
-        origSearch.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+    function filterByKeyword(val) {
+      const terms = (val || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      if (terms.length === 0) {
+        allCards.forEach(c => c.classList.remove('store-search-hidden'));
+        return;
       }
-    }
+      document.body.classList.add('results-visible');
+      document.body.classList.remove('guide-only-active');
 
-    if (drawerSearch) {
-      if (origSearch) drawerSearch.value = origSearch.value;
-
-      drawerSearch.addEventListener('input', () => {
-        if (isSyncingSearch) return;
-        isSyncingSearch = true;
-        runSearchSync(drawerSearch.value);
-        isSyncingSearch = false;
-      });
-
-      drawerSearch.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          runSearchSync(drawerSearch.value);
-          closeDrawer();
-        }
+      allCards.forEach(card => {
+        const hay = card.dataset.searchHaystack || (card.textContent || '').toLowerCase();
+        const matched = terms.every(t => hay.includes(t));
+        card.classList.toggle('store-search-hidden', !matched);
       });
     }
 
@@ -2473,8 +2433,32 @@ if (clearSearchBtn && searchInput) {
         if (isSyncingSearch) return;
         isSyncingSearch = true;
         if (drawerSearch) drawerSearch.value = origSearch.value;
-        applyStoreSearchFilter(origSearch.value);
+        filterByKeyword(origSearch.value);
         isSyncingSearch = false;
+      });
+    }
+
+    if (drawerSearch) {
+      if (origSearch) drawerSearch.value = origSearch.value;
+
+      drawerSearch.addEventListener('input', () => {
+        if (isSyncingSearch) return;
+        isSyncingSearch = true;
+        const val = drawerSearch.value;
+        if (origSearch) {
+          origSearch.value = val;
+          origSearch.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+        filterByKeyword(val);
+        isSyncingSearch = false;
+      });
+
+      drawerSearch.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          filterByKeyword(drawerSearch.value);
+          closeDrawer();
+        }
       });
     }
 
@@ -2493,7 +2477,7 @@ if (clearSearchBtn && searchInput) {
       cloneBtn.textContent = label;
 
       cloneBtn.addEventListener('click', () => {
-        showResultsForTab(label);
+        setGuideModeByLabel(label);
         origBtn.click();
         drawerCatList.querySelectorAll('.drawer-cat-btn').forEach(b => b.classList.remove('active'));
         cloneBtn.classList.add('active');

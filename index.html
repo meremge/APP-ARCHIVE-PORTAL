@@ -525,29 +525,126 @@
 /* ===== ?mode=store：どのタブでも横並び固定＋カテゴリ別アイコン色 ===== */
 /* ===== ?mode=store：白基調 ＋ コンパクト行 ＋ タップでプルダウン展開 ===== */
   /* ===== ?mode=store：シャープなストア風＋上揃えプルダウン ===== */
+/* ===== ?mode=store：サイバー＆メカ風ゲームストア ＋ Gemini風ドロワー ===== */
 body[data-mode="store"] {
-  background: #f8fafc !important;
-  background-image: none !important;
-  color: #0f172a !important;
-  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif !important;
+  background: radial-gradient(circle at top right, #172554 0%, #090d16 55%, #05070c 100%) !important;
+  background-attachment: fixed !important;
+  color: #e2e8f0 !important;
+  font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif !important;
+  padding-top: 64px !important;
 }
 
-body[data-mode="store"] header {
-  border-bottom: 1px solid #e2e8f0 !important;
+/* 1. Gemini風 上部固定バー＆ハンバーガーボタン */
+.store-navbar {
+  display: none;
 }
 
-/* 白飛びを防ぐため文字色・グラデーション上書きをリセット */
-body[data-mode="store"] h1 {
-  color: #0f172a !important;
-  -webkit-text-fill-color: #0f172a !important;
-  background: none !important;
-  text-shadow: none !important;
+body[data-mode="store"] .store-navbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  height: 56px !important;
+  padding: 0 16px !important;
+  background: rgba(9, 13, 22, 0.88) !important;
+  backdrop-filter: blur(12px) !important;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.35) !important;
+  z-index: 1000 !important;
+}
+
+body[data-mode="store"] .store-menu-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 10px !important;
+  background: rgba(30, 41, 59, 0.8) !important;
+  border: 1px solid rgba(56, 189, 248, 0.4) !important;
+  color: #38bdf8 !important;
+  font-size: 1.15rem !important;
+  cursor: pointer !important;
+}
+
+body[data-mode="store"] .store-nav-title {
+  font-size: 0.9rem !important;
   font-weight: 800 !important;
-  letter-spacing: 0.02em !important;
+  letter-spacing: 0.12em !important;
+  color: #38bdf8 !important;
+  text-shadow: 0 0 10px rgba(56, 189, 248, 0.5) !important;
 }
 
-body[data-mode="store"] header p {
-  color: #475569 !important;
+/* Gemini風 スライドドロワー（検索＆カテゴリ） */
+body[data-mode="store"] .store-drawer-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  background: rgba(2, 6, 23, 0.72) !important;
+  backdrop-filter: blur(4px) !important;
+  z-index: 1090 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.22s ease !important;
+}
+
+body[data-mode="store"].drawer-open .store-drawer-backdrop {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+body[data-mode="store"] .store-drawer {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 290px !important;
+  max-width: 82vw !important;
+  background: linear-gradient(180deg, #0f172a 0%, #090d16 100%) !important;
+  border-right: 1px solid rgba(56, 189, 248, 0.4) !important;
+  box-shadow: 8px 0 30px rgba(0, 0, 0, 0.7) !important;
+  padding: 18px 16px !important;
+  z-index: 1100 !important;
+  transform: translateX(-105%) !important;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  overflow-y: auto !important;
+}
+
+body[data-mode="store"].drawer-open .store-drawer {
+  transform: translateX(0) !important;
+}
+
+body[data-mode="store"] .store-drawer-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  margin-bottom: 16px !important;
+  padding-bottom: 10px !important;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2) !important;
+  color: #38bdf8 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+}
+
+body[data-mode="store"] .store-drawer-close {
+  background: none !important;
+  border: none !important;
+  color: #94a3b8 !important;
+  font-size: 1.2rem !important;
+  cursor: pointer !important;
+}
+
+/* 2. サイバー＆メカ風 ヒーローヘッダー */
+body[data-mode="store"] header {
+  position: relative !important;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 58, 138, 0.45)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  border-radius: 16px !important;
+  padding: 20px 18px !important;
+  margin-bottom: 18px !important;
+  box-shadow: 0 0 24px rgba(14, 165, 233, 0.18), inset 0 0 18px rgba(56, 189, 248, 0.08) !important;
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px)) !important;
 }
 
 body[data-mode="store"] header > div:first-child:not(.store-topbar),
@@ -555,63 +652,120 @@ body[data-mode="store"] .terminal-prompt {
   display: none !important;
 }
 
-/* タブ・検索欄 */
+body[data-mode="store"] .store-topbar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-bottom: 8px !important;
+}
+
+body[data-mode="store"] .store-subtag {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: rgba(56, 189, 248, 0.15) !important;
+  border: 1px solid rgba(56, 189, 248, 0.5) !important;
+  color: #7dd3fc !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.1em !important;
+  padding: 3px 10px !important;
+  border-radius: 4px !important;
+}
+
+body[data-mode="store"] h1 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: none !important;
+  text-shadow: 0 0 14px rgba(56, 189, 248, 0.65) !important;
+  font-size: 1.55rem !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.06em !important;
+  margin: 0 0 8px !important;
+}
+
+body[data-mode="store"] header p {
+  color: #cbd5e1 !important;
+  font-size: 0.85rem !important;
+  line-height: 1.6 !important;
+}
+
+/* 3. タブ＆検索欄（ページ側＋ドロワー内共通のサイバースタイル） */
 body[data-mode="store"] nav button,
 body[data-mode="store"] .filter-btn,
-body[data-mode="store"] .tab-btn {
-  background: #ffffff !important;
-  color: #334155 !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 999px !important;
+body[data-mode="store"] .tab-btn,
+body[data-mode="store"] .drawer-cat-btn {
+  background: rgba(15, 23, 42, 0.85) !important;
+  color: #cbd5e1 !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  border-radius: 8px !important;
+  font-weight: 700 !important;
+  font-size: 0.82rem !important;
+  padding: 7px 12px !important;
   box-shadow: none !important;
+  cursor: pointer !important;
+  transition: all 0.15s ease !important;
 }
 
 body[data-mode="store"] nav button.active,
 body[data-mode="store"] .filter-btn.active,
-body[data-mode="store"] .tab-btn.active {
-  background: #0f172a !important;
+body[data-mode="store"] .tab-btn.active,
+body[data-mode="store"] .drawer-cat-btn.active {
+  background: linear-gradient(135deg, #0284c7, #2563eb) !important;
   color: #ffffff !important;
-  border-color: #0f172a !important;
+  border-color: #7dd3fc !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45) !important;
 }
 
 body[data-mode="store"] input[type="text"],
 body[data-mode="store"] input[type="search"],
-body[data-mode="store"] #searchInput {
-  background: #ffffff !important;
-  color: #0f172a !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 999px !important;
+body[data-mode="store"] #searchInput,
+body[data-mode="store"] #drawerSearchInput {
+  background: rgba(15, 23, 42, 0.9) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  border-radius: 10px !important;
+  padding: 10px 14px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
 }
 
-/* 一覧コンテナ */
+/* 4. 一覧コンテナ */
 body[data-mode="store"] .apps-grid,
 body[data-mode="store"] .app-list,
 body[data-mode="store"] main {
   display: flex !important;
   flex-direction: column !important;
-  gap: 0 !important;
+  gap: 10px !important;
 }
 
-/* 閉じた状態：アイコン＋タイトル＋ラベル＋矢印 */
+/* ★検索・タブで非表示にされたカードは必ず消す（バグ修正） */
+body[data-mode="store"] .app-card[style*="display: none"],
+body[data-mode="store"] .app-card.hidden,
+body[data-mode="store"] .app-card[hidden] {
+  display: none !important;
+}
+
+/* 5. 各アプリ行（サイバー・メカカード：閉じた状態） */
 body[data-mode="store"] .app-card {
   display: grid !important;
-  grid-template-columns: 52px minmax(0, 1fr) 24px !important;
+  grid-template-columns: 52px minmax(0, 1fr) auto 22px !important;
   grid-template-areas:
-    "icon title arrow"
-    "icon meta  arrow" !important;
-  column-gap: 14px !important;
-  row-gap: 3px !important;
+    "icon title meta arrow"
+    "icon tags  meta arrow" !important;
+  column-gap: 12px !important;
+  row-gap: 4px !important;
   align-items: center !important;
   text-align: left !important;
   margin: 0 !important;
   width: 100% !important;
   box-sizing: border-box !important;
-  background: #ffffff !important;
-  border: none !important;
-  border-bottom: 1px solid #e2e8f0 !important;
-  border-radius: 0 !important;
-  padding: 12px 8px !important;
-  box-shadow: none !important;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 41, 59, 0.82)) !important;
+  border: 1px solid rgba(56, 189, 248, 0.28) !important;
+  border-left: 3px solid #38bdf8 !important;
+  border-radius: 12px !important;
+  padding: 12px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
   cursor: pointer !important;
 }
 
@@ -632,17 +786,18 @@ body[data-mode="store"] .store-icon-box {
   width: 52px !important;
   height: 52px !important;
   margin: 0 !important;
-  border-radius: 14px !important;
+  border-radius: 12px !important;
   color: #ffffff !important;
   font-size: 1.35rem !important;
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.3) !important;
 }
 
 body[data-mode="store"] .store-icon-box.cat-pwa {
   background: linear-gradient(135deg, #0284c7, #1d4ed8) !important;
 }
 body[data-mode="store"] .store-icon-box.cat-web {
-  background: linear-gradient(135deg, #0ea5e9, #0369a1) !important;
+  background: linear-gradient(135deg, #06b6d4, #0e7490) !important;
 }
 body[data-mode="store"] .store-icon-box.cat-apk {
   background: linear-gradient(135deg, #16a34a, #15803d) !important;
@@ -651,7 +806,7 @@ body[data-mode="store"] .store-icon-box.cat-windows {
   background: linear-gradient(135deg, #4f46e5, #312e81) !important;
 }
 body[data-mode="store"] .store-icon-box.cat-unity {
-  background: linear-gradient(135deg, #7c3aed, #3b0764) !important;
+  background: linear-gradient(135deg, #9333ea, #4c1d95) !important;
 }
 body[data-mode="store"] .store-icon-box.cat-iot {
   background: linear-gradient(135deg, #ea580c, #9a3412) !important;
@@ -661,24 +816,27 @@ body[data-mode="store"] .app-card h2,
 body[data-mode="store"] .app-card h3 {
   grid-area: title !important;
   margin: 0 !important;
-  font-size: 0.98rem !important;
+  font-size: 0.96rem !important;
   font-weight: 700 !important;
   text-align: left !important;
-  color: #0f172a !important;
+  color: #f8fafc !important;
+  line-height: 1.35 !important;
 }
 
-/* ストア表示用のラベル（JSで書き換えた表示名） */
+/* 右側カテゴリチップ（折り返し防止） */
 body[data-mode="store"] .store-cat-label {
   grid-area: meta !important;
-  justify-self: start !important;
-  text-align: left !important;
-  margin: 0 !important;
-  font-size: 0.78rem !important;
-  font-weight: 600 !important;
-  color: #475569 !important;
+  justify-self: end !important;
+  white-space: nowrap !important;
+  font-size: 0.72rem !important;
+  font-weight: 700 !important;
+  color: #7dd3fc !important;
+  background: rgba(14, 165, 233, 0.14) !important;
+  border: 1px solid rgba(56, 189, 248, 0.35) !important;
+  padding: 2px 8px !important;
+  border-radius: 6px !important;
 }
 
-/* 元のバッジ要素はストアモードでは隠す */
 body[data-mode="store"] .app-card .category-badge,
 body[data-mode="store"] .app-card .badge {
   display: none !important;
@@ -687,7 +845,7 @@ body[data-mode="store"] .app-card .badge {
 body[data-mode="store"] .store-chevron {
   grid-area: arrow !important;
   justify-self: center !important;
-  color: #64748b !important;
+  color: #38bdf8 !important;
   font-size: 0.85rem !important;
   transition: transform 0.2s ease !important;
 }
@@ -696,44 +854,35 @@ body[data-mode="store"] .app-card.is-open .store-chevron {
   transform: rotate(180deg) !important;
 }
 
-/* 閉じた状態では説明文・技術タグ・ボタンを隠す */
+/* 閉じた状態：説明文・技術タグ・ボタンは隠す */
 body[data-mode="store"] .app-card:not(.is-open) p,
 body[data-mode="store"] .app-card:not(.is-open) .tech-tags,
 body[data-mode="store"] .app-card:not(.is-open) a {
   display: none !important;
 }
 
-/* ★開いた状態：アイコン・タイトル・矢印は上揃え（align-items: start）、下に説明文とボタン */
+/* 開いた状態：アイコン・タイトルは上揃え、下に説明書とアクションボタン */
 body[data-mode="store"] .app-card.is-open {
   align-items: start !important;
   grid-template-areas:
-    "icon title arrow"
-    "icon meta  arrow"
-    "desc desc  desc"
-    "tags tags  tags"
-    "btn  btn   btn" !important;
-  row-gap: 8px !important;
-  background: #ffffff !important;
-  border: 1px solid #cbd5e1 !important;
-  border-radius: 14px !important;
-  padding: 14px 12px !important;
-  margin: 8px 0 !important;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06) !important;
-}
-
-body[data-mode="store"] .app-card.is-open .store-icon-box,
-body[data-mode="store"] .app-card.is-open .store-chevron {
-  align-self: start !important;
-  margin-top: 2px !important;
+    "icon title meta arrow"
+    "desc desc  desc desc"
+    "tags tags  tags tags"
+    "btn  btn   btn  btn" !important;
+  row-gap: 10px !important;
+  border-color: #38bdf8 !important;
+  box-shadow: 0 0 22px rgba(56, 189, 248, 0.25) !important;
 }
 
 body[data-mode="store"] .app-card.is-open p {
   display: block !important;
   grid-area: desc !important;
   margin: 4px 0 0 !important;
-  font-size: 0.88rem !important;
+  padding-top: 8px !important;
+  border-top: 1px solid rgba(148, 163, 184, 0.2) !important;
+  font-size: 0.86rem !important;
   line-height: 1.65 !important;
-  color: #334155 !important;
+  color: #cbd5e1 !important;
 }
 
 body[data-mode="store"] .app-card.is-open .tech-tags {
@@ -741,49 +890,26 @@ body[data-mode="store"] .app-card.is-open .tech-tags {
   flex-wrap: wrap !important;
   gap: 6px !important;
   grid-area: tags !important;
-  font-size: 0.75rem !important;
-  color: #64748b !important;
+  font-size: 0.74rem !important;
+  color: #94a3b8 !important;
 }
 
 body[data-mode="store"] .app-card.is-open a {
   display: block !important;
   grid-area: btn !important;
-  background: #0f172a !important;
+  background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
   color: #ffffff !important;
   text-align: center !important;
-  border: none !important;
-  border-radius: 999px !important;
-  padding: 10px 16px !important;
-  font-weight: 600 !important;
+  border: 1px solid #7dd3fc !important;
+  border-radius: 10px !important;
+  padding: 11px 16px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.04em !important;
   text-decoration: none !important;
-  margin-top: 4px !important;
+  box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35) !important;
 }
 
-/* ヘッダーのクールなサブバッジ（元のHTMLは壊さず追加） */
-.store-topbar {
-  display: none;
-}
-
-body[data-mode="store"] .store-topbar {
-  display: flex !important;
-  align-items: center !important;
-  margin-bottom: 8px !important;
-}
-
-body[data-mode="store"] .store-subtag {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  background: #e2e8f0 !important;
-  color: #0f172a !important;
-  font-size: 0.75rem !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.06em !important;
-  padding: 4px 10px !important;
-  border-radius: 6px !important;
-}
-
-  </style>
+ </style>
 </head>
 <body>
 
@@ -1932,25 +2058,26 @@ if (clearSearchBtn && searchInput) {
 
     //モード切替え
     // URLに ?mode=store が付いていたら一般向けアプリストア表示に切り替え＆アイコン自動付与
-const urlParams = new URLSearchParams(window.location.search);
+    const urlParams = new URLSearchParams(window.location.search);
 
 if (urlParams.get('mode') === 'store') {
   document.body.setAttribute('data-mode', 'store');
 
-  // 必要に応じて「"英語タイトル": "日本語タイトル"」を追加してください
+  // 英語タイトル → 日本語タイトル辞書（必要に応じて追加）
   const jpTitles = {
     'creator profile maker': 'プロフィール＆名刺メーカー',
     'doll eye decal factory': 'ドールアイ＆デカール工房',
     'cyber pixel sound card forge': 'ピクセルサウンドカード作成ツール'
   };
 
+  // カテゴリ判定ルール（Androidはカタカナ、Unity/Windowsは英語、PWAはWebアプリ、非PWAはWebツール）
   const categoryRules = [
-    { match: ['unity'],                label: 'Unity',      icon: 'fa-brands fa-unity',      cls: 'cat-unity' },
-    { match: ['apk', 'android'],       label: 'android',    icon: 'fa-mobile-screen-button', cls: 'cat-apk' },
-    { match: ['windows', 'win', 'pc'], label: 'Windows',    icon: 'fa-desktop',              cls: 'cat-windows' },
-    { match: ['pwa'],                  label: 'Webアプリ',  icon: 'fa-bolt',                 cls: 'cat-pwa' },
-    { match: ['web', 'app'],           label: 'Webツール',  icon: 'fa-globe',                cls: 'cat-web' },
-    { match: ['iot', 'c#', 'csharp'],  label: 'Webツール',  icon: 'fa-microchip',            cls: 'cat-iot' }
+    { match: ['unity'],                label: 'Unity',        btn: 'ゲームを起動する',           icon: 'fa-brands fa-unity',      cls: 'cat-unity' },
+    { match: ['apk', 'android'],       label: 'アンドロイド', btn: 'Android版をダウンロード',    icon: 'fa-mobile-screen-button', cls: 'cat-apk' },
+    { match: ['windows', 'win', 'pc'], label: 'Windows',      btn: 'Windows版をダウンロード',    icon: 'fa-desktop',              cls: 'cat-windows' },
+    { match: ['pwa'],                  label: 'Webアプリ',    btn: 'Webアプリを開く',            icon: 'fa-bolt',                 cls: 'cat-pwa' },
+    { match: ['web', 'app'],           label: 'Webツール',    btn: 'Webツールを開く',            icon: 'fa-globe',                cls: 'cat-web' },
+    { match: ['iot', 'c#', 'csharp'],  label: 'IoTツール',    btn: '詳細・入手ページを開く',     icon: 'fa-microchip',            cls: 'cat-iot' }
   ];
 
   function resolveCategory(raw) {
@@ -1958,27 +2085,44 @@ if (urlParams.get('mode') === 'store') {
     for (const rule of categoryRules) {
       if (rule.match.some(k => lower.includes(k))) return rule;
     }
-    return { label: 'Webツール', icon: 'fa-cube', cls: 'cat-web' };
+    return { label: 'Webツール', btn: 'アプリを開く', icon: 'fa-cube', cls: 'cat-web' };
   }
 
+  // 1. 既存タブボタンの表記をストア向けに統一（クリック機能は元のまま維持）
+  const tabButtons = Array.from(document.querySelectorAll('nav button, .filter-btn, .tab-btn'));
+  tabButtons.forEach(btn => {
+    const txt = btn.textContent.toLowerCase();
+    if (txt.includes('all')) btn.textContent = 'すべて';
+    else if (txt.includes('pwa')) btn.textContent = 'Webアプリ';
+    else if (txt.includes('web')) btn.textContent = 'Webツール';
+    else if (txt.includes('android') || txt.includes('apk')) btn.textContent = 'アンドロイド';
+    else if (txt.includes('windows')) btn.textContent = 'Windows';
+    else if (txt.includes('unity')) btn.textContent = 'Unity';
+    else if (txt.includes('iot')) btn.textContent = 'IoT / C#';
+    else if (txt.includes('guide') || txt.includes('導入')) btn.textContent = '導入ガイド';
+  });
+
+  // 2. 各アプリカードの装飾＆日本語化＆プルダウン開閉
   document.querySelectorAll('.app-card').forEach(card => {
     const catAttr = card.getAttribute('data-category') || card.textContent || '';
     const spec = resolveCategory(catAttr);
     const faPrefix = spec.icon.startsWith('fa-brands') ? '' : 'fa-solid ';
 
-    // 英語タイトルを自然な日本語タイトルへ変換
     const heading = card.querySelector('h2, h3');
     if (heading) {
-      if (!heading.dataset.origTitle) {
-        heading.dataset.origTitle = heading.textContent.trim();
-      }
+      if (!heading.dataset.origTitle) heading.dataset.origTitle = heading.textContent.trim();
       const key = heading.dataset.origTitle.toLowerCase();
-      if (jpTitles[key]) {
-        heading.textContent = jpTitles[key];
-      }
+      if (jpTitles[key]) heading.textContent = jpTitles[key];
     }
 
-    // アイコン箱
+    // 起動・ダウンロードボタンを分かりやすい日本語へ
+    card.querySelectorAll('a').forEach(link => {
+      const ltxt = link.textContent.toLowerCase();
+      if (ltxt.includes('launch') || ltxt.includes('open') || ltxt.includes('download') || ltxt.includes('apk') || ltxt.includes('win')) {
+        link.innerHTML = `<i class="fa-solid fa-play" style="margin-right:6px;"></i>${spec.btn}`;
+      }
+    });
+
     let iconBox = card.querySelector('.store-icon-box');
     if (!iconBox) {
       iconBox = document.createElement('div');
@@ -1987,20 +2131,15 @@ if (urlParams.get('mode') === 'store') {
     iconBox.className = `store-icon-box ${spec.cls}`;
     iconBox.innerHTML = `<i class="${faPrefix}${spec.icon}"></i>`;
 
-    // ストア用カテゴリラベル（PWA→Webアプリ、非PWA→Webツール、android、Windows、Unity）
     let catLabel = card.querySelector('.store-cat-label');
     if (!catLabel) {
       catLabel = document.createElement('span');
       catLabel.className = 'store-cat-label';
-      if (heading) {
-        heading.insertAdjacentElement('afterend', catLabel);
-      } else {
-        card.append(catLabel);
-      }
+      if (heading) heading.insertAdjacentElement('afterend', catLabel);
+      else card.append(catLabel);
     }
     catLabel.textContent = spec.label;
 
-    // プルダウン矢印
     if (!card.querySelector('.store-chevron')) {
       const chevron = document.createElement('div');
       chevron.className = 'store-chevron';
@@ -2017,16 +2156,93 @@ if (urlParams.get('mode') === 'store') {
     }
   });
 
-  // ヘッダー：子供っぽさを抑えたクールなストア見出し
+  // 3. ヒーローヘッダー刷新
   const header = document.querySelector('header');
   if (header && !header.querySelector('.store-topbar')) {
     const h1 = header.querySelector('h1');
-    if (h1) h1.textContent = 'APP STORE // RELEASES';
+    if (h1) h1.textContent = 'CYBER ARCADE // APP STORE';
 
     const topbar = document.createElement('div');
     topbar.className = 'store-topbar';
-    topbar.innerHTML = '<span class="store-subtag"><i class="fa-solid fa-layer-group"></i> PERSONAL APP CATALOG</span>';
+    topbar.innerHTML = '<span class="store-subtag"><i class="fa-solid fa-microchip"></i> INDEPENDENT GAME & TOOL VAULT</span>';
     header.prepend(topbar);
+  }
+
+  // 4. Gemini風 上部バー＆左ドロワー（検索＆カテゴリ連動）
+  if (!document.querySelector('.store-navbar')) {
+    const navbar = document.createElement('div');
+    navbar.className = 'store-navbar';
+    navbar.innerHTML = `
+      <button type="button" class="store-menu-btn" id="storeDrawerOpen" aria-label="メニューを開く">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <span class="store-nav-title">CYBER ARCADE STORE</span>
+      <button type="button" class="store-menu-btn" id="storeQuickSearch" aria-label="検索">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </button>
+    `;
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'store-drawer-backdrop';
+
+    const drawer = document.createElement('aside');
+    drawer.className = 'store-drawer';
+    drawer.innerHTML = `
+      <div class="store-drawer-header">
+        <span><i class="fa-solid fa-gamepad"></i> STORE MENU</span>
+        <button type="button" class="store-drawer-close" id="storeDrawerClose"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div style="margin-bottom: 16px;">
+        <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:6px;">キーワード検索</div>
+        <input type="search" id="drawerSearchInput" placeholder="アプリ名・機能で検索...">
+      </div>
+      <div>
+        <div style="font-size:0.75rem; color:#94a3b8; margin-bottom:8px;">カテゴリで絞り込み</div>
+        <div id="drawerCatList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    `;
+
+    document.body.prepend(drawer);
+    document.body.prepend(backdrop);
+    document.body.prepend(navbar);
+
+    const openDrawer = () => document.body.classList.add('drawer-open');
+    const closeDrawer = () => document.body.classList.remove('drawer-open');
+
+    document.getElementById('storeDrawerOpen').addEventListener('click', openDrawer);
+    document.getElementById('storeQuickSearch').addEventListener('click', () => {
+      openDrawer();
+      setTimeout(() => document.getElementById('drawerSearchInput').focus(), 150);
+    });
+    document.getElementById('storeDrawerClose').addEventListener('click', closeDrawer);
+    backdrop.addEventListener('click', closeDrawer);
+
+    // ドロワー内の検索入力を元の検索ボックスとリアルタイム同期
+    const origSearch = document.querySelector('input[type="text"], input[type="search"], #searchInput');
+    const drawerSearch = document.getElementById('drawerSearchInput');
+    if (origSearch && drawerSearch) {
+      drawerSearch.value = origSearch.value;
+      drawerSearch.addEventListener('input', () => {
+        origSearch.value = drawerSearch.value;
+        origSearch.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+
+    // ドロワー内にカテゴリボタンを複製して元のタブと連動
+    const drawerCatList = document.getElementById('drawerCatList');
+    tabButtons.forEach(origBtn => {
+      const cloneBtn = document.createElement('button');
+      cloneBtn.type = 'button';
+      cloneBtn.className = 'drawer-cat-btn' + (origBtn.classList.contains('active') ? ' active' : '');
+      cloneBtn.textContent = origBtn.textContent;
+      cloneBtn.addEventListener('click', () => {
+        origBtn.click();
+        drawerCatList.querySelectorAll('.drawer-cat-btn').forEach(b => b.classList.remove('active'));
+        cloneBtn.classList.add('active');
+        closeDrawer();
+      });
+      drawerCatList.append(cloneBtn);
+    });
   }
 }
 

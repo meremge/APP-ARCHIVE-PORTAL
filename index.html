@@ -1022,14 +1022,25 @@ body[data-mode="store"] .app-card.is-open .store-actions-wrap a.is-dl-android {
   box-shadow: 0 3px 12px rgba(22, 163, 74, 0.28) !important;
 }
 
-    /* 検索クリア等の不要な「×」ボタンをストアモードで隠す */
-body[data-mode="store"] .clear-btn,
-body[data-mode="store"] .search-clear,
-body[data-mode="store"] button[aria-label*="クリア"],
-body[data-mode="store"] button[aria-label*="clear"],
+/* 検索パネルが閉じているときやカード内の不要な「×」は隠す */
+body[data-mode="store"]:not(.search-panel-open) .clear-btn,
+body[data-mode="store"]:not(.search-panel-open) .search-clear,
+body[data-mode="store"]:not(.search-panel-open) button[aria-label*="クリア"],
+body[data-mode="store"]:not(.search-panel-open) button[aria-label*="clear"],
 body[data-mode="store"] .app-card > button:not(.store-chevron) {
   display: none !important;
 }
+
+/* 検索バーが出ているとき（.search-panel-open）は検索窓のクリアボタンを表示 */
+body[data-mode="store"].search-panel-open .clear-btn,
+body[data-mode="store"].search-panel-open .search-clear,
+body[data-mode="store"].search-panel-open button[aria-label*="クリア"],
+body[data-mode="store"].search-panel-open button[aria-label*="clear"] {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
 
 /* モード切替ボタン（通常版・ストア版共通） */
 .mode-switch-btn {
@@ -2578,6 +2589,39 @@ if (clearSearchBtn && searchInput) {
       }
     }
   }
+})();
+    (function () {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('mode') !== 'store') return;
+
+  const rawQ = urlParams.get('q');
+  if (!rawQ) return;
+
+  // URLパラメータの「_」を半角スペースに戻して検索語として扱う（全角スペースも半角に統一）
+  const normalizedQuery = rawQ.replace(/_/g, ' ').replace(/\u3000/g, ' ').trim();
+
+  const origSearch = document.querySelector('#searchInput, input[type="search"]:not(#drawerSearchInput), input[type="text"]:not(#drawerSearchInput)');
+  const drawerSearch = document.getElementById('drawerSearchInput');
+
+  if (origSearch) {
+    origSearch.value = normalizedQuery;
+    origSearch.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  if (drawerSearch) {
+    drawerSearch.value = normalizedQuery;
+    drawerSearch.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  // ストア側で該当カードを表示状態にする
+  document.body.classList.add('results-visible');
+  document.body.classList.remove('guide-only-active');
+
+  const terms = normalizedQuery.toLowerCase().split(/\s+/).filter(Boolean);
+  document.querySelectorAll('.app-card').forEach(card => {
+    const hay = (card.dataset.searchHaystack || card.textContent || '').toLowerCase();
+    const matched = terms.every(t => hay.includes(t));
+    card.classList.toggle('store-search-hidden', !matched);
+  });
 })();
   </script>
 </body>

@@ -1021,6 +1021,44 @@ body[data-mode="store"] .app-card.is-open .store-actions-wrap a.is-dl-android {
   border-color: #86efac !important;
   box-shadow: 0 3px 12px rgba(22, 163, 74, 0.28) !important;
 }
+
+    /* 検索クリア等の不要な「×」ボタンをストアモードで隠す */
+body[data-mode="store"] .clear-btn,
+body[data-mode="store"] .search-clear,
+body[data-mode="store"] button[aria-label*="クリア"],
+body[data-mode="store"] button[aria-label*="clear"],
+body[data-mode="store"] .app-card > button:not(.store-chevron) {
+  display: none !important;
+}
+
+/* モード切替ボタン（通常版・ストア版共通） */
+.mode-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(15, 23, 42, 0.9);
+  color: #7dd3fc;
+}
+
+.mode-switch-btn.is-portfolio {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+  margin-top: 12px;
+}
+
+.drawer-footer-switch {
+  margin-top: 24px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(56, 189, 248, 0.25);
+}
  </style>
 </head>
 <body>
@@ -2492,6 +2530,53 @@ if (clearSearchBtn && searchInput) {
 
       drawerCatList.append(cloneBtn);
     });
+  }
+})();
+
+    (function () {
+  const url = new URL(window.location.href);
+  const isStore = url.searchParams.get('mode') === 'store';
+
+  // ストアモード時：ドロワーの一番下に通常ポートフォリオへ戻るボタンを追加
+  if (isStore) {
+    const drawer = document.querySelector('.store-drawer');
+    if (drawer && !drawer.querySelector('.drawer-footer-switch')) {
+      const portfolioUrl = new URL(window.location.href);
+      portfolioUrl.searchParams.delete('mode');
+
+      const wrap = document.createElement('div');
+      wrap.className = 'drawer-footer-switch';
+      wrap.innerHTML = `
+        <a href="${portfolioUrl.toString()}" class="mode-switch-btn" style="width:100%; justify-content:center; box-sizing:border-box;">
+          <i class="fa-solid fa-code"></i> ポートフォリオ表示に切替
+        </a>
+      `;
+      drawer.append(wrap);
+    }
+  } else {
+    // 通常版（ポートフォリオ）時：導入方法付近（なければヘッダー下）にストア切替ボタンを追加
+    if (!document.querySelector('.mode-switch-btn.is-portfolio')) {
+      const storeUrl = new URL(window.location.href);
+      storeUrl.searchParams.set('mode', 'store');
+
+      const btn = document.createElement('a');
+      btn.href = storeUrl.toString();
+      btn.className = 'mode-switch-btn is-portfolio';
+      btn.innerHTML = 'アプリストア表示に切替';
+
+      const guideTarget =
+        document.querySelector('#installGuide, .install-guide') ||
+        Array.from(document.querySelectorAll('button, a')).find(el =>
+          /導入方法|install guide/i.test(el.textContent || '')
+        );
+
+      if (guideTarget && guideTarget.parentElement) {
+        guideTarget.insertAdjacentElement('afterend', btn);
+      } else {
+        const header = document.querySelector('header');
+        if (header) header.insertAdjacentElement('afterend', btn);
+      }
+    }
   }
 })();
   </script>

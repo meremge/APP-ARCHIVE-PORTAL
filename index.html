@@ -523,6 +523,72 @@
     }
 /* ===== ?mode=store：Google Play風リスト ＋ タップで詳細展開 ===== */
 /* ===== ?mode=store：どのタブでも横並び固定＋カテゴリ別アイコン色 ===== */
+/* ===== ?mode=store：白基調 ＋ コンパクト行 ＋ タップでプルダウン展開 ===== */
+body[data-mode="store"] {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #1f1f1f !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif !important;
+}
+
+/* ヘッダー・見出し・説明文を白背景に合わせて整える */
+body[data-mode="store"] header {
+  border-bottom: 1px solid #e5e7eb !important;
+}
+
+body[data-mode="store"] h1 {
+  color: #1f1f1f !important;
+  text-shadow: none !important;
+}
+
+body[data-mode="store"] header p {
+  color: #4b5563 !important;
+}
+
+/* ターミナル風の1行目（root@portfolio...）はストアでは隠す */
+body[data-mode="store"] header > div:first-child:not(.store-topbar),
+body[data-mode="store"] .terminal-prompt {
+  display: none !important;
+}
+
+/* カテゴリタブと検索欄も白背景に合わせて見やすくする */
+body[data-mode="store"] nav button,
+body[data-mode="store"] .filter-btn,
+body[data-mode="store"] .tab-btn {
+  background: #f3f4f6 !important;
+  color: #374151 !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 999px !important;
+  box-shadow: none !important;
+}
+
+body[data-mode="store"] nav button.active,
+body[data-mode="store"] .filter-btn.active,
+body[data-mode="store"] .tab-btn.active {
+  background: #dbeafe !important;
+  color: #1d4ed8 !important;
+  border-color: #93c5fd !important;
+}
+
+body[data-mode="store"] input[type="text"],
+body[data-mode="store"] input[type="search"],
+body[data-mode="store"] #searchInput {
+  background: #f3f4f6 !important;
+  color: #1f1f1f !important;
+  border: 1px solid #d1d5db !important;
+  border-radius: 999px !important;
+}
+
+/* 一覧コンテナ：縦1列 */
+body[data-mode="store"] .apps-grid,
+body[data-mode="store"] .app-list,
+body[data-mode="store"] main {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+
+/* 各アプリ行（閉じた状態：アイコン＋タイトル＋カテゴリ＋矢印だけ） */
 body[data-mode="store"] .app-card {
   display: grid !important;
   grid-template-columns: 52px minmax(0, 1fr) 24px !important;
@@ -533,8 +599,7 @@ body[data-mode="store"] .app-card {
   row-gap: 3px !important;
   align-items: center !important;
   text-align: left !important;
-  margin-left: 0 !important;
-  margin-right: 0 !important;
+  margin: 0 !important;
   width: 100% !important;
   box-sizing: border-box !important;
   background: #ffffff !important;
@@ -543,20 +608,17 @@ body[data-mode="store"] .app-card {
   border-radius: 0 !important;
   padding: 12px 8px !important;
   box-shadow: none !important;
+  cursor: pointer !important;
 }
 
-body[data-mode="store"] .app-card.is-open {
-  grid-template-areas:
-    "icon title arrow"
-    "icon meta  arrow"
-    "desc desc  desc"
-    "tags tags  tags"
-    "btn  btn   btn" !important;
-  row-gap: 8px !important;
-  background: #f8fafc !important;
-  border-radius: 12px !important;
-  padding: 14px 12px !important;
-  margin: 6px 0 !important;
+body[data-mode="store"] .app-card::before,
+body[data-mode="store"] .app-card::after {
+  display: none !important;
+}
+
+/* 左：アイコン箱 */
+.store-icon-box {
+  display: none;
 }
 
 body[data-mode="store"] .store-icon-box {
@@ -576,82 +638,139 @@ body[data-mode="store"] .store-icon-box {
 
 /* カテゴリ別の色テーマ */
 body[data-mode="store"] .store-icon-box.cat-pwa {
-  background: linear-gradient(135deg, #06b6d4, #2563eb);
+  background: linear-gradient(135deg, #06b6d4, #2563eb) !important;
 }
 body[data-mode="store"] .store-icon-box.cat-web {
-  background: linear-gradient(135deg, #38bdf8, #0284c7);
+  background: linear-gradient(135deg, #38bdf8, #0284c7) !important;
 }
 body[data-mode="store"] .store-icon-box.cat-apk {
-  background: linear-gradient(135deg, #22c55e, #15803d);
+  background: linear-gradient(135deg, #22c55e, #15803d) !important;
 }
 body[data-mode="store"] .store-icon-box.cat-windows {
-  background: linear-gradient(135deg, #6366f1, #3730a3);
+  background: linear-gradient(135deg, #6366f1, #3730a3) !important;
 }
 body[data-mode="store"] .store-icon-box.cat-unity {
-  background: linear-gradient(135deg, #a855f7, #4c1d95);
+  background: linear-gradient(135deg, #a855f7, #4c1d95) !important;
 }
 body[data-mode="store"] .store-icon-box.cat-iot {
-  background: linear-gradient(135deg, #f97316, #c2410c);
+  background: linear-gradient(135deg, #f97316, #c2410c) !important;
 }
 
+/* 中央上：アプリ名 */
 body[data-mode="store"] .app-card h2,
 body[data-mode="store"] .app-card h3 {
   grid-area: title !important;
   margin: 0 !important;
+  font-size: 0.98rem !important;
+  font-weight: 600 !important;
   text-align: left !important;
   color: #1f1f1f !important;
 }
 
+/* 中央下：カテゴリバッジ */
 body[data-mode="store"] .app-card .category-badge,
-body[data-mode="store"] .app-card .badge {
+body[data-mode="store"] .app-card .badge,
+body[data-mode="store"] .app-card > span:first-of-type {
   grid-area: meta !important;
   justify-self: start !important;
   text-align: left !important;
   margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: none !important;
+  color: #5f6368 !important;
+  font-size: 0.78rem !important;
 }
 
+/* 右端：プルダウン矢印 */
 body[data-mode="store"] .store-chevron {
   grid-area: arrow !important;
   justify-self: center !important;
+  color: #5f6368 !important;
+  font-size: 0.85rem !important;
+  transition: transform 0.2s ease !important;
 }
 
-/* ストアモード時の「遊びに来た感」ヘッダーバッジ＆JP/ENスイッチ */
+body[data-mode="store"] .app-card.is-open .store-chevron {
+  transform: rotate(180deg) !important;
+}
+
+/* ★閉じた状態では説明文・技術タグ・ボタンを確実に隠す */
+body[data-mode="store"] .app-card:not(.is-open) p,
+body[data-mode="store"] .app-card:not(.is-open) .tech-tags,
+body[data-mode="store"] .app-card:not(.is-open) a {
+  display: none !important;
+}
+
+/* ★タップして開いた状態（.is-open）だけ下に展開して表示 */
+body[data-mode="store"] .app-card.is-open {
+  grid-template-areas:
+    "icon title arrow"
+    "icon meta  arrow"
+    "desc desc  desc"
+    "tags tags  tags"
+    "btn  btn   btn" !important;
+  row-gap: 8px !important;
+  background: #f8fafc !important;
+  border-radius: 12px !important;
+  padding: 14px 12px !important;
+  margin: 6px 0 !important;
+}
+
+body[data-mode="store"] .app-card.is-open p {
+  display: block !important;
+  grid-area: desc !important;
+  margin: 6px 0 0 !important;
+  font-size: 0.88rem !important;
+  line-height: 1.6 !important;
+  color: #374151 !important;
+}
+
+body[data-mode="store"] .app-card.is-open .tech-tags {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  grid-area: tags !important;
+  font-size: 0.75rem !important;
+  color: #6b7280 !important;
+}
+
+body[data-mode="store"] .app-card.is-open a {
+  display: block !important;
+  grid-area: btn !important;
+  background: #0b57d0 !important;
+  color: #ffffff !important;
+  text-align: center !important;
+  border: none !important;
+  border-radius: 999px !important;
+  padding: 10px 16px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  margin-top: 4px !important;
+}
+
+/* ストア上部の遊び場バッジ */
 .store-topbar {
   display: none;
 }
 
 body[data-mode="store"] .store-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
+  display: flex !important;
+  align-items: center !important;
+  margin-bottom: 8px !important;
 }
 
 body[data-mode="store"] .store-fun-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: #fef3c7;
-  color: #92400e;
-  font-size: 0.8rem;
-  font-weight: 700;
-  padding: 5px 10px;
-  border-radius: 999px;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  padding: 5px 12px !important;
+  border-radius: 999px !important;
 }
-
-body[data-mode="store"] .lang-toggle-btn {
-  background: #eff6ff;
-  color: #1d4ed8;
-  border: 1px solid #bfdbfe;
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
   </style>
 </head>
 <body>
@@ -1807,25 +1926,22 @@ if (urlParams.get('mode') === 'store') {
   document.body.setAttribute('data-mode', 'store');
 
   const categoryRules = [
-    { match: ['unity'],                    icon: 'fa-brands fa-unity',          cls: 'cat-unity' },
-    { match: ['apk', 'android'],           icon: 'fa-mobile-screen-button',     cls: 'cat-apk' },
-    { match: ['windows', 'win', 'pc'],     icon: 'fa-desktop',                  cls: 'cat-windows' },
-    { match: ['pwa'],                      icon: 'fa-bolt',                     cls: 'cat-pwa' },
-    { match: ['web', 'app'],               icon: 'fa-globe',                    cls: 'cat-web' },
-    { match: ['iot', 'c#', 'csharp'],      icon: 'fa-microchip',                cls: 'cat-iot' }
+    { match: ['unity'],                icon: 'fa-brands fa-unity',      cls: 'cat-unity' },
+    { match: ['apk', 'android'],       icon: 'fa-mobile-screen-button', cls: 'cat-apk' },
+    { match: ['windows', 'win', 'pc'], icon: 'fa-desktop',              cls: 'cat-windows' },
+    { match: ['pwa'],                  icon: 'fa-bolt',                 cls: 'cat-pwa' },
+    { match: ['web', 'app'],           icon: 'fa-globe',                cls: 'cat-web' },
+    { match: ['iot', 'c#', 'csharp'],  icon: 'fa-microchip',            cls: 'cat-iot' }
   ];
 
   function resolveCategory(raw) {
     const lower = (raw || '').toLowerCase();
     for (const rule of categoryRules) {
-      if (rule.match.some(k => lower.includes(k))) {
-        return rule;
-      }
+      if (rule.match.some(k => lower.includes(k))) return rule;
     }
     return { icon: 'fa-cube', cls: 'cat-web' };
   }
 
-  // 各カードへアイコン・矢印・タップ開閉を付与（何度フィルタされても崩れないよう初期化）
   document.querySelectorAll('.app-card').forEach(card => {
     const catAttr = card.getAttribute('data-category') || card.textContent || '';
     const spec = resolveCategory(catAttr);
@@ -1855,37 +1971,18 @@ if (urlParams.get('mode') === 'store') {
     }
   });
 
-  // ヘッダーに「遊び場バッジ」と「JP / EN 切替」を追加
   const header = document.querySelector('header');
   if (header && !header.querySelector('.store-topbar')) {
     const h1 = header.querySelector('h1');
-    const originalTitle = h1 ? h1.textContent.trim() : 'APP STORE';
+    if (h1) h1.textContent = 'みんなの遊び場アプリストア';
 
     const topbar = document.createElement('div');
     topbar.className = 'store-topbar';
-    topbar.innerHTML = `
-      <span class="store-fun-badge"><i class="fa-solid fa-sparkles"></i> 気軽に遊べるアプリ棚</span>
-      <button type="button" class="lang-toggle-btn" id="storeLangBtn">EN / 日本語</button>
-    `;
+    topbar.innerHTML = '<span class="store-fun-badge"><i class="fa-solid fa-sparkles"></i> 気軽に遊べるアプリ棚</span>';
     header.prepend(topbar);
-
-    let isEn = false;
-    const langBtn = document.getElementById('storeLangBtn');
-    langBtn.addEventListener('click', () => {
-      isEn = !isEn;
-      if (h1) {
-        h1.textContent = isEn ? originalTitle : 'みんなの遊び場アプリストア';
-      }
-      const badge = topbar.querySelector('.store-fun-badge');
-      if (badge) {
-        badge.innerHTML = isEn
-          ? '<i class="fa-solid fa-sparkles"></i> Playable Mini Store'
-          : '<i class="fa-solid fa-sparkles"></i> 気軽に遊べるアプリ棚';
-      }
-      langBtn.textContent = isEn ? '日本語に切替' : 'Switch to EN';
-    });
   }
 }
+
 
   </script>
 </body>

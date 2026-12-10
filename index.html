@@ -2703,26 +2703,29 @@ if (clearSearchBtn && searchInput) {
   }
 
   async function sharePayload(titleText, targetUrl) {
-    const shareText = `${formatNowJST()}\n${titleText}\n${targetUrl}`;
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: titleText,
-          text: `${formatNowJST()} ${titleText}`,
-          url: targetUrl
-        });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
+  // 1行目：日付 時間 / 2行目：タイトル / 3行目：URL
+  const shareText = `${formatNowJST()}\n${titleText}\n${targetUrl}`;
+
+  if (navigator.share) {
     try {
-      await navigator.clipboard.writeText(shareText);
-      alert(`共有内容をコピーしました：\n\n${shareText}`);
-    } catch (e) {
-      prompt('このURLをコピーして共有してください：', targetUrl);
+      // url を別枠で渡すと共有先によって繋がることがあるため、text にまとめて渡す
+      await navigator.share({
+        text: shareText
+      });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
     }
   }
+
+  try {
+    await navigator.clipboard.writeText(shareText);
+    alert(`共有内容をコピーしました：\n\n${shareText}`);
+  } catch (e) {
+    prompt('以下をコピーして共有してください：', shareText);
+  }
+}
+
 
   const urlParams = new URLSearchParams(window.location.search);
   const isStore = urlParams.get('mode') === 'store';

@@ -1070,6 +1070,66 @@ body[data-mode="store"].search-panel-open button[aria-label*="clear"] {
   padding-top: 14px;
   border-top: 1px solid rgba(56, 189, 248, 0.25);
 }
+
+    /* 共有アイコンボタン（カード内・ポートフォリオ上部共通） */
+.store-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: rgba(15, 23, 42, 0.85);
+  color: #38bdf8;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  border-radius: 8px;
+  padding: 5px 9px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+body:not([data-mode="store"]) .store-share-btn.portfolio-top-share {
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
+}
+
+/* 「アプリの部屋（単独ルーム表示）」モード */
+body[data-mode="store"].single-app-room .store-navbar,
+body[data-mode="store"].single-app-room nav:not(.store-drawer nav),
+body[data-mode="store"].single-app-room .filter-tabs,
+body[data-mode="store"].single-app-room .search-box,
+body[data-mode="store"].single-app-room #searchInput {
+  display: none !important;
+}
+
+body[data-mode="store"].single-app-room {
+  padding-top: 20px !important;
+}
+
+.app-room-banner {
+  display: none;
+}
+
+body[data-mode="store"].single-app-room .app-room-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(56, 189, 248, 0.5);
+}
+
+.app-room-back-link {
+  color: #7dd3fc;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
  </style>
 </head>
 <body>
@@ -2622,6 +2682,130 @@ if (clearSearchBtn && searchInput) {
     const matched = terms.every(t => hay.includes(t));
     card.classList.toggle('store-search-hidden', !matched);
   });
+})();
+
+  // WebShureAPI の設定
+    (function () {
+  function formatNowJST() {
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return (
+      `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())} ` +
+      `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
+    );
+  }
+
+  function toUnderscoreQuery(text) {
+    return (text || '')
+      .trim()
+      .replace(/\u3000/g, ' ')
+      .replace(/\s+/g, '_');
+  }
+
+  async function sharePayload(titleText, targetUrl) {
+    const shareText = `${formatNowJST()}\n${titleText}\n${targetUrl}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: titleText,
+          text: `${formatNowJST()} ${titleText}`,
+          url: targetUrl
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(shareText);
+      alert(`共有内容をコピーしました：\n\n${shareText}`);
+    } catch (e) {
+      prompt('このURLをコピーして共有してください：', targetUrl);
+    }
+  }
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const isStore = urlParams.get('mode') === 'store';
+
+  // 1. ポートフォリオ上部にも Font Awesome 共有アイコンボタンを配置
+  if (!isStore) {
+    const header = document.querySelector('header');
+    if (header && !header.querySelector('.portfolio-top-share')) {
+      const shareBtn = document.createElement('button');
+      shareBtn.type = 'button';
+      shareBtn.className = 'store-share-btn portfolio-top-share';
+      shareBtn.innerHTML = '<i class="fa-solid fa-share-nodes"></i> 共有';
+      shareBtn.addEventListener('click', () => {
+        const currentUrl = new URL(window.location.href);
+        const origSearch = document.querySelector('#searchInput, input[type="search"], input[type="text"]');
+        const qVal = (origSearch && origSearch.value ? origSearch.value : urlParams.get('q')) || '';
+        if (qVal.trim()) {
+          currentUrl.searchParams.set('q', toUnderscoreQuery(qVal));
+        }
+        const pageTitle = (document.querySelector('h1') && document.querySelector('h1').textContent.trim()) || document.title;
+        sharePayload(pageTitle, currentUrl.toString());
+      });
+      header.append(shareBtn);
+    }
+    return;
+  }
+
+  // 2. ストアモード：各アプリカードに共有ボタンを追加
+  document.querySelectorAll('.app-card').forEach(card => {
+    if (card.querySelector('.store-share-btn')) return;
+
+    const heading = card.querySelector('h2, h3');
+    const appName = heading ? heading.textContent.trim() : 'アプリ';
+    const qSlug = toUnderscoreQuery(appName);
+
+    const shareUrl = new URL(window.location.href);
+    shareUrl.searchParams.set('mode', 'store');
+    shareUrl.searchParams.set('q', qSlug);
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'store-share-btn';
+    btn.title = `${appName} の共有リンク`;
+    btn.innerHTML = '<i class="fa-solid fa-share-nodes"></i>';
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sharePayload(appName, shareUrl.toString());
+    });
+
+    const catLabel = card.querySelector('.store-cat-label');
+    if (catLabel) {
+      catLabel.insertAdjacentElement('afterend', btn);
+    } else {
+      card.append(btn);
+    }
+  });
+
+  // 3. 「アプリの部屋」モード（?mode=store&q=...&room=1 で単独ルーム風に表示）
+  if (urlParams.get('room') === '1' && urlParams.get('q')) {
+    document.body.classList.add('single-app-room', 'results-visible');
+    document.body.classList.remove('guide-only-active');
+
+    const mainEl = document.querySelector('main') || document.body;
+    if (!document.querySelector('.app-room-banner')) {
+      const storeListUrl = new URL(window.location.href);
+      storeListUrl.searchParams.delete('room');
+      storeListUrl.searchParams.delete('q');
+
+      const banner = document.createElement('div');
+      banner.className = 'app-room-banner';
+      banner.innerHTML = `
+        <span style="font-size:0.8rem; color:#7dd3fc; font-weight:700;"><i class="fa-solid fa-cube"></i> APP ROOM</span>
+        <a href="${storeListUrl.toString()}" class="app-room-back-link">← ストア一覧へ戻る</a>
+      `;
+      mainEl.prepend(banner);
+    }
+
+    const visibleCards = Array.from(document.querySelectorAll('.app-card:not(.store-search-hidden)'));
+    if (visibleCards.length > 0) {
+      visibleCards[0].classList.add('is-open');
+    }
+  }
 })();
   </script>
 </body>

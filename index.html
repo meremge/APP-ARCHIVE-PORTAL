@@ -529,6 +529,7 @@
 /* ===== ?mode=store：サイバーグリッド ＋ 横スライド登場 ＋ ドロワー連動 ===== */
 /* ===== ?mode=store：サイバーグリッド ＋ 横スライド ＋ オンデマンド表示 ===== */
 /* ===== ?mode=store：横幅崩れ防止・検索連動・PWA状態維持 ===== */
+    /* ===== ?mode=store：複数ボタン復活・検索連動強化 ===== */
 @keyframes cyberSlideIn {
   0% {
     opacity: 0;
@@ -823,10 +824,11 @@ body[data-mode="store"].results-visible .app-list {
   animation: cyberSlideIn 0.32s ease-out both !important;
 }
 
-/* 検索・タブで非表示になったカードは確実に消す */
+/* 検索・タブ・ドロワー検索で非表示になったカードは確実に消す */
 body[data-mode="store"].results-visible .app-card[style*="display: none"],
 body[data-mode="store"].results-visible .app-card.hidden,
-body[data-mode="store"].results-visible .app-card[hidden] {
+body[data-mode="store"].results-visible .app-card[hidden],
+body[data-mode="store"].results-visible .app-card.store-search-hidden {
   display: none !important;
 }
 
@@ -841,7 +843,7 @@ body[data-mode="store"].guide-only-active #installGuide {
   animation: cyberSlideIn 0.3s ease-out both !important;
 }
 
-/* カード（閉じた状態：3列で横幅をしっかり確保） */
+/* カード（閉じた状態） */
 body[data-mode="store"].results-visible .app-card {
   display: grid !important;
   grid-template-columns: 46px minmax(0, 1fr) 22px !important;
@@ -932,14 +934,15 @@ body[data-mode="store"] .app-card.is-open .store-chevron {
   transform: rotate(180deg) !important;
 }
 
-/* 閉じた状態では詳細・タグ・リンクを非表示 */
+/* 閉じた状態では詳細・タグ・ボタン群を非表示 */
 body[data-mode="store"] .app-card:not(.is-open) p,
 body[data-mode="store"] .app-card:not(.is-open) .tech-tags,
-body[data-mode="store"] .app-card:not(.is-open) a {
+body[data-mode="store"] .app-card:not(.is-open) a,
+body[data-mode="store"] .app-card:not(.is-open) .store-actions-wrap {
   display: none !important;
 }
 
-/* ★開いた状態：上部にアイコン・タイトル・矢印、下段は全幅（1 / -1）で縦伸び・1文字改行を防止 */
+/* 開いた状態：上部にアイコン・タイトル・矢印、下段は全幅 */
 body[data-mode="store"].results-visible .app-card.is-open {
   align-items: start !important;
   grid-template-columns: 46px minmax(0, 1fr) 22px !important;
@@ -985,9 +988,19 @@ body[data-mode="store"] .app-card.is-open .tech-tags {
   color: #94a3b8 !important;
 }
 
-body[data-mode="store"] .app-card.is-open a:first-of-type {
-  display: block !important;
+/* ★複数ボタン（androidダウンロード・Windowsダウンロード等）を崩れず並べるラッパー */
+body[data-mode="store"] .app-card.is-open .store-actions-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
   grid-column: 1 / -1 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  margin-top: 2px !important;
+}
+
+body[data-mode="store"] .app-card.is-open .store-actions-wrap a {
+  display: block !important;
   width: 100% !important;
   box-sizing: border-box !important;
   background: linear-gradient(135deg, #0ea5e9, #2563eb) !important;
@@ -995,13 +1008,18 @@ body[data-mode="store"] .app-card.is-open a:first-of-type {
   text-align: center !important;
   border: 1px solid #7dd3fc !important;
   border-radius: 10px !important;
-  padding: 11px 16px !important;
+  padding: 10px 14px !important;
+  font-size: 0.88rem !important;
   font-weight: 800 !important;
   text-decoration: none !important;
+  box-shadow: 0 3px 12px rgba(14, 165, 233, 0.3) !important;
 }
 
-body[data-mode="store"] .app-card.is-open a:not(:first-of-type) {
-  display: none !important;
+/* Androidダウンロードボタンはグリーン系にして区別しやすく */
+body[data-mode="store"] .app-card.is-open .store-actions-wrap a.is-dl-android {
+  background: linear-gradient(135deg, #16a34a, #15803d) !important;
+  border-color: #86efac !important;
+  box-shadow: 0 3px 12px rgba(22, 163, 74, 0.28) !important;
 }
  </style>
 </head>
@@ -2176,12 +2194,12 @@ if (clearSearchBtn && searchInput) {
   };
 
   const categoryRules = [
-    { match: ['unity'],                label: 'Unity',      btn: 'ゲームを起動する',        icon: 'fa-brands fa-unity',      cls: 'cat-unity' },
-    { match: ['apk', 'android'],       label: 'android',    btn: 'android版をダウンロード', icon: 'fa-mobile-screen-button', cls: 'cat-apk' },
-    { match: ['windows', 'win', 'pc'], label: 'Windows',    btn: 'Windows版をダウンロード', icon: 'fa-desktop',              cls: 'cat-windows' },
-    { match: ['pwa'],                  label: 'Webアプリ',  btn: 'Webアプリを開く',         icon: 'fa-bolt',                 cls: 'cat-pwa' },
-    { match: ['web', 'app'],           label: 'Webツール',  btn: 'Webツールを開く',         icon: 'fa-globe',                cls: 'cat-web' },
-    { match: ['iot', 'c#', 'csharp'],  label: 'IoTツール',  btn: '詳細・入手ページを開く',  icon: 'fa-microchip',            cls: 'cat-iot' }
+    { match: ['unity'],                label: 'Unity',      icon: 'fa-brands fa-unity',      cls: 'cat-unity' },
+    { match: ['apk', 'android'],       label: 'android',    icon: 'fa-mobile-screen-button', cls: 'cat-apk' },
+    { match: ['windows', 'win', 'pc'], label: 'Windows',    icon: 'fa-desktop',              cls: 'cat-windows' },
+    { match: ['pwa'],                  label: 'Webアプリ',  icon: 'fa-bolt',                 cls: 'cat-pwa' },
+    { match: ['web', 'app'],           label: 'Webツール',  icon: 'fa-globe',                cls: 'cat-web' },
+    { match: ['iot', 'c#', 'csharp'],  label: 'IoTツール',  icon: 'fa-microchip',            cls: 'cat-iot' }
   ];
 
   function resolveCategory(raw) {
@@ -2189,7 +2207,30 @@ if (clearSearchBtn && searchInput) {
     for (const rule of categoryRules) {
       if (rule.match.some(k => lower.includes(k))) return rule;
     }
-    return { label: 'Webツール', btn: 'アプリを開く', icon: 'fa-cube', cls: 'cat-web' };
+    return { label: 'Webツール', icon: 'fa-cube', cls: 'cat-web' };
+  }
+
+  function formatActionLabel(linkEl, fallbackCatLabel) {
+    if (!linkEl.dataset.origLinkText) {
+      linkEl.dataset.origLinkText = linkEl.textContent.trim();
+    }
+    const href = (linkEl.getAttribute('href') || '').toLowerCase();
+    const orig = linkEl.dataset.origLinkText.toLowerCase();
+    const combined = `${href} ${orig}`;
+
+    if (combined.includes('android') || combined.includes('apk')) {
+      return { text: 'androidダウンロード', cls: 'is-dl-android', icon: 'fa-android', isBrand: true };
+    }
+    if (combined.includes('windows') || combined.includes('win') || combined.includes('.exe') || combined.includes('.zip')) {
+      return { text: 'Windowsダウンロード', cls: 'is-dl-windows', icon: 'fa-windows', isBrand: true };
+    }
+    if (fallbackCatLabel === 'Unity') {
+      return { text: 'ゲームを起動する', cls: 'is-launch', icon: 'fa-play', isBrand: false };
+    }
+    if (fallbackCatLabel === 'Webアプリ') {
+      return { text: 'Webアプリを開く', cls: 'is-launch', icon: 'fa-arrow-up-right-from-square', isBrand: false };
+    }
+    return { text: linkEl.dataset.origLinkText || '開く', cls: 'is-launch', icon: 'fa-arrow-up-right-from-square', isBrand: false };
   }
 
   // 1. 標準タブの表記統一（重複「すべて」があれば先頭以外を除外）
@@ -2214,7 +2255,32 @@ if (clearSearchBtn && searchInput) {
     return true;
   });
 
+  const allCards = Array.from(document.querySelectorAll('.app-card'));
+
+  function applyStoreSearchFilter(queryText) {
+    const terms = (queryText || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    if (terms.length === 0) {
+      allCards.forEach(c => c.classList.remove('store-search-hidden'));
+      return;
+    }
+    document.body.classList.add('results-visible');
+    document.body.classList.remove('guide-only-active');
+
+    allCards.forEach(card => {
+      const hay = (card.textContent || '').toLowerCase() + ' ' + (card.getAttribute('data-category') || '').toLowerCase();
+      const matched = terms.every(t => hay.includes(t));
+      card.classList.toggle('store-search-hidden', !matched);
+    });
+  }
+
   function showResultsForTab(labelText) {
+    // タブ切替時は検索ワードによる絞り込みをリセット
+    allCards.forEach(c => c.classList.remove('store-search-hidden'));
+    const origSearch = document.querySelector('#searchInput, input[type="search"], input[type="text"]');
+    const drawerSearch = document.getElementById('drawerSearchInput');
+    if (origSearch) origSearch.value = '';
+    if (drawerSearch) drawerSearch.value = '';
+
     document.body.classList.add('results-visible');
     if (labelText.includes('導入方法')) {
       document.body.classList.add('guide-only-active');
@@ -2223,23 +2289,16 @@ if (clearSearchBtn && searchInput) {
     }
   }
 
-  function showResultsForSearch(queryText) {
-    if ((queryText || '').trim().length > 0) {
-      document.body.classList.add('results-visible');
-      document.body.classList.remove('guide-only-active');
-    }
-  }
-
   tabButtons.forEach(btn => {
     btn.addEventListener('click', () => showResultsForTab(btn.textContent.trim()));
   });
 
-  // 2. 各アプリカードの整形＆開閉
-  document.querySelectorAll('.app-card').forEach(card => {
+  // 2. 各アプリカードの整形・複数ボタン保持・開閉
+  allCards.forEach(card => {
     const catAttr = card.getAttribute('data-category') || card.textContent || '';
     const spec = resolveCategory(catAttr);
-    const isBrand = spec.icon.startsWith('fa-brands');
-    const iconClass = isBrand ? spec.icon : `fa-solid ${spec.icon}`;
+    const isBrandCat = spec.icon.startsWith('fa-brands');
+    const iconClass = isBrandCat ? spec.icon : `fa-solid ${spec.icon}`;
 
     const heading = card.querySelector('h2, h3');
     if (heading) {
@@ -2248,9 +2307,25 @@ if (clearSearchBtn && searchInput) {
       if (jpTitles[key]) heading.textContent = jpTitles[key];
     }
 
-    const firstLink = card.querySelector('a');
-    if (firstLink) {
-      firstLink.innerHTML = `<i class="fa-solid fa-play" style="margin-right:6px;"></i>${spec.btn}`;
+    // カード内のリンクボタンをすべて .store-actions-wrap に集約（2つ以上あっても消さない）
+    const links = Array.from(card.querySelectorAll('a'));
+    if (links.length > 0) {
+      let actionsWrap = card.querySelector('.store-actions-wrap');
+      if (!actionsWrap) {
+        actionsWrap = document.createElement('div');
+        actionsWrap.className = 'store-actions-wrap';
+        card.append(actionsWrap);
+      }
+      links.forEach(lnk => {
+        const info = formatActionLabel(lnk, spec.label);
+        const prefix = info.isBrand ? 'fa-brands ' : 'fa-solid ';
+        lnk.classList.remove('is-dl-android', 'is-dl-windows', 'is-launch');
+        lnk.classList.add(info.cls);
+        lnk.innerHTML = `<i class="${prefix}${info.icon}" style="margin-right:6px;"></i>${info.text}`;
+        if (lnk.parentElement !== actionsWrap) {
+          actionsWrap.append(lnk);
+        }
+      });
     }
 
     let iconBox = card.querySelector('.store-icon-box');
@@ -2349,37 +2424,46 @@ if (clearSearchBtn && searchInput) {
       searchBtn.classList.toggle('is-active', opened);
     });
 
-    // ループ防止フラグ付き検索同期
+    // ループ防止フラグ付き検索同期＋直接フィルタ
     const origSearch = document.querySelector('#searchInput, input[type="search"], input[type="text"]');
     const drawerSearch = document.getElementById('drawerSearchInput');
     let isSyncingSearch = false;
 
-    if (origSearch && drawerSearch) {
-      drawerSearch.value = origSearch.value;
+    function runSearchSync(val) {
+      applyStoreSearchFilter(val);
+      if (origSearch && origSearch.value !== val) {
+        origSearch.value = val;
+        origSearch.dispatchEvent(new Event('input', { bubbles: true }));
+        origSearch.dispatchEvent(new Event('change', { bubbles: true }));
+        origSearch.dispatchEvent(new KeyboardEvent('keyup', { bubbles: true }));
+      }
+    }
+
+    if (drawerSearch) {
+      if (origSearch) drawerSearch.value = origSearch.value;
 
       drawerSearch.addEventListener('input', () => {
         if (isSyncingSearch) return;
         isSyncingSearch = true;
-        const val = drawerSearch.value;
-        showResultsForSearch(val);
-        origSearch.value = val;
-        origSearch.dispatchEvent(new Event('input', { bubbles: true }));
+        runSearchSync(drawerSearch.value);
         isSyncingSearch = false;
       });
 
       drawerSearch.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          showResultsForSearch(drawerSearch.value);
+          runSearchSync(drawerSearch.value);
           closeDrawer();
         }
       });
+    }
 
+    if (origSearch) {
       origSearch.addEventListener('input', () => {
         if (isSyncingSearch) return;
         isSyncingSearch = true;
-        drawerSearch.value = origSearch.value;
-        showResultsForSearch(origSearch.value);
+        if (drawerSearch) drawerSearch.value = origSearch.value;
+        applyStoreSearchFilter(origSearch.value);
         isSyncingSearch = false;
       });
     }

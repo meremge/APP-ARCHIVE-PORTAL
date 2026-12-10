@@ -2171,19 +2171,14 @@ if (clearSearchBtn && searchInput) {
     // URLに ?mode=store が付いていたら一般向けアプリストア表示に切り替え＆アイコン自動付与
     (function () {
   const urlParams = new URLSearchParams(window.location.search);
-  const modeParam = urlParams.get('mode');
+  const isStoreMode = urlParams.get('mode') === 'store';
 
-  if (modeParam === 'store') {
-    try { localStorage.setItem('storeModeActive', '1'); } catch (e) {}
-  } else if (modeParam === 'portfolio') {
-    try { localStorage.removeItem('storeModeActive'); } catch (e) {}
+  // 万が一以前 localStorage に残っていた場合もクリアし、?mode=store のときだけ有効化
+  try { localStorage.removeItem('storeModeActive'); } catch (e) {}
+  if (!isStoreMode) {
+    document.body.removeAttribute('data-mode');
+    return;
   }
-
-  let savedStore = false;
-  try { savedStore = localStorage.getItem('storeModeActive') === '1'; } catch (e) {}
-
-  const isStoreMode = modeParam === 'store' || (!modeParam && savedStore);
-  if (!isStoreMode) return;
 
   document.body.setAttribute('data-mode', 'store');
 
@@ -2257,25 +2252,40 @@ if (clearSearchBtn && searchInput) {
 
   const allCards = Array.from(document.querySelectorAll('.app-card'));
 
+  // カードごとの検索対象文字列（元の英語タイトルやタグも保持して検索できるようにする）
+  allCards.forEach(card => {
+    const heading = card.querySelector('h2, h3');
+    const origTitle = heading && heading.dataset.origTitle ? heading.dataset.origTitle : '';
+    const catAttr = card.getAttribute('data-category') || '';
+    const tagsText = Array.from(card.querySelectorAll('[data-tags], .tech-tags, .tags, span')).map(el => el.textContent).join(' ');
+    card.dataset.searchHaystack = `${origTitle} ${catAttr} ${tagsText} ${card.textContent || ''}`.toLowerCase();
+  });
+
   function applyStoreSearchFilter(queryText) {
     const terms = (queryText || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
     if (terms.length === 0) {
-      allCards.forEach(c => c.classList.remove('store-search-hidden'));
+      allCards.forEach(c => {
+        c.classList.remove('store-search-hidden');
+        c.style.removeProperty('display');
+      });
       return;
     }
     document.body.classList.add('results-visible');
     document.body.classList.remove('guide-only-active');
 
     allCards.forEach(card => {
-      const hay = (card.textContent || '').toLowerCase() + ' ' + (card.getAttribute('data-category') || '').toLowerCase();
+      const hay = card.dataset.searchHaystack || (card.textContent || '').toLowerCase();
       const matched = terms.every(t => hay.includes(t));
       card.classList.toggle('store-search-hidden', !matched);
+      card.style.display = matched ? '' : 'none';
     });
   }
 
   function showResultsForTab(labelText) {
-    // タブ切替時は検索ワードによる絞り込みをリセット
-    allCards.forEach(c => c.classList.remove('store-search-hidden'));
+    allCards.forEach(c => {
+      c.classList.remove('store-search-hidden');
+      c.style.removeProperty('display');
+    });
     const origSearch = document.querySelector('#searchInput, input[type="search"], input[type="text"]');
     const drawerSearch = document.getElementById('drawerSearchInput');
     if (origSearch) origSearch.value = '';
@@ -2305,9 +2315,9 @@ if (clearSearchBtn && searchInput) {
       if (!heading.dataset.origTitle) heading.dataset.origTitle = heading.textContent.trim();
       const key = heading.dataset.origTitle.toLowerCase();
       if (jpTitles[key]) heading.textContent = jpTitles[key];
+      card.dataset.searchHaystack = `${heading.dataset.origTitle} ${card.dataset.searchHaystack || ''}`.toLowerCase();
     }
 
-    // カード内のリンクボタンをすべて .store-actions-wrap に集約（2つ以上あっても消さない）
     const links = Array.from(card.querySelectorAll('a'));
     if (links.length > 0) {
       let actionsWrap = card.querySelector('.store-actions-wrap');

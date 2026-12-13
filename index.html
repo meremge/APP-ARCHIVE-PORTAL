@@ -2406,9 +2406,12 @@ if (heading) {
   if (!heading.dataset.origTitle) {
     heading.dataset.origTitle = heading.textContent.trim();
   }
+  const jpTitlesLower = Object.fromEntries(
+    Object.entries(jpTitles).map(([k, v]) => [k.toLowerCase(), v])
+  );
   const key = heading.dataset.origTitle.toLowerCase();
-  if (jpTitles[key]) {
-    heading.textContent = jpTitles[key];
+  if (jpTitlesLower[key]) {
+    heading.textContent = jpTitlesLower[key];
   }
   card.dataset.searchHaystack = `${heading.dataset.origTitle} ${heading.textContent} ${card.dataset.searchHaystack || ''}`.toLowerCase();
 }

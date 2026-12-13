@@ -2393,12 +2393,17 @@ if (clearSearchBtn && searchInput) {
     const iconClass = isBrandCat ? spec.icon : `fa-solid ${spec.icon}`;
 
     const heading = card.querySelector('h2, h3');
-    if (heading) {
-      if (!heading.dataset.origTitle) heading.dataset.origTitle = heading.textContent.trim();
-      const key = heading.dataset.origTitle.toLowerCase();
-      if (jpTitles[key]) heading.textContent = jpTitles[key];
-      card.dataset.searchHaystack = `${heading.dataset.origTitle} ${card.dataset.searchHaystack || ''}`.toLowerCase();
-    }
+if (heading) {
+  if (!heading.dataset.origTitle) {
+    heading.dataset.origTitle = heading.textContent.trim();
+  }
+  const key = heading.dataset.origTitle.toLowerCase();
+  if (jpTitles[key]) {
+    heading.textContent = jpTitles[key];
+  }
+  card.dataset.searchHaystack = `${heading.dataset.origTitle} ${heading.textContent} ${card.dataset.searchHaystack || ''}`.toLowerCase();
+}
+
 
     const links = Array.from(card.querySelectorAll('a'));
     if (links.length > 0) {

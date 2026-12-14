@@ -16,20 +16,17 @@
 (function () {
   const DEFAULT_MODE_KEY = 'pwaDefaultMode';
   const url = new URL(window.location.href);
+  const mode = url.searchParams.get('mode');
 
-  // ?mode=portfolio で開かれた場合は、デフォルト設定もポートフォリオに戻す
-  if (url.searchParams.get('mode') === 'portfolio') {
-    localStorage.setItem(DEFAULT_MODE_KEY, 'portfolio');
-    return;
-  }
+  // すでに ?mode=store ならそのまま開く
+  if (mode === 'store') return;
 
+  // URLに他のパラメータや mode 以外の指定がある場合も、勝手に書き換えない
   if (url.searchParams.has('mode')) return;
 
-  // 今回のタブで一度自動リダイレクト済みならループ防止で止める
-  if (sessionStorage.getItem('autoStoreRedirected') === '1') return;
-
+  // パラメータなし（ポートフォリオの素のURL）で開かれたとき、
+  // デフォルトが 'store' になっていれば ?mode=store へ切り替える
   if (localStorage.getItem(DEFAULT_MODE_KEY) === 'store') {
-    sessionStorage.setItem('autoStoreRedirected', '1');
     url.searchParams.set('mode', 'store');
     window.location.replace(url.toString());
   }

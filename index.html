@@ -2655,116 +2655,61 @@ if (heading) {
   }
 })();
 
-(function () {
-  const DEFAULT_MODE_KEY = 'pwaDefaultMode';
+    (function () {
   const url = new URL(window.location.href);
   const isStore = url.searchParams.get('mode') === 'store';
 
-  function getCurrentMode() {
-    return isStore ? 'store' : 'portfolio';
+  function getPortfolioUrl() {
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.delete('mode');
+    return nextUrl.toString();
   }
 
-  // 未保存（一番最初の初期状態）は必ず 'portfolio' をデフォルトとする
-  function getSavedDefaultMode() {
-    const saved = localStorage.getItem(DEFAULT_MODE_KEY);
-    return saved === 'store' ? 'store' : 'portfolio';
-  }
-
-  function updateDefaultButtons() {
-    const isDefault = getSavedDefaultMode() === getCurrentMode();
-    document.querySelectorAll('.mode-default-btn').forEach((btn) => {
-      btn.innerHTML = isDefault
-        ? '<i class="fa-solid fa-thumbtack"></i> デフォルトに設定中'
-        : '<i class="fa-solid fa-thumbtack"></i> このモードをデフォルトにする';
-    });
-  }
-
-  function createDefaultButton() {
-    if (document.querySelector('.mode-default-btn')) return null;
-
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'mode-default-btn';
-    btn.style.cssText = 'margin-top:8px; width:100%; justify-content:center; box-sizing:border-box; cursor:pointer; position:relative; z-index:10;';
-
-    btn.addEventListener('click', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-
-      const nextMode = getCurrentMode();
-      localStorage.setItem(DEFAULT_MODE_KEY, nextMode);
-
-      // 押したモードがそのままデフォルトとして開かれるURLへ移動する
-      const targetUrl = new URL(window.location.href);
-      if (nextMode === 'store') {
-        targetUrl.searchParams.set('mode', 'store');
-      } else {
-        targetUrl.searchParams.delete('mode');
-      }
-      window.location.href = targetUrl.toString();
-    });
-
-    return btn;
+  function getStoreUrl() {
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('mode', 'store');
+    return nextUrl.toString();
   }
 
   if (isStore) {
     const drawer = document.querySelector('.store-drawer');
     if (drawer && !drawer.querySelector('.drawer-footer-switch')) {
-      const portfolioUrl = new URL(window.location.href);
-      portfolioUrl.searchParams.delete('mode');
-
       const wrap = document.createElement('div');
       wrap.className = 'drawer-footer-switch';
-      wrap.innerHTML = `
-        <a href="${portfolioUrl.toString()}" class="mode-switch-btn" style="width:100%; justify-content:center; box-sizing:border-box;">
-          <i class="fa-solid fa-code"></i> ポートフォリオ表示に切替
-        </a>
-      `;
-      drawer.append(wrap);
 
-      const defaultBtn = createDefaultButton();
-      if (defaultBtn) {
-        wrap.querySelector('.mode-switch-btn').insertAdjacentElement('afterend', defaultBtn);
-      }
+      const link = document.createElement('a');
+      link.href = getPortfolioUrl();
+      link.className = 'mode-switch-btn';
+      link.style.cssText = 'width:100%; justify-content:center; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px;';
+      link.innerHTML = '<i class="fa-solid fa-code"></i> ポートフォリオ表示に切替';
+
+      wrap.append(link);
+      drawer.append(wrap);
     }
   } else {
     if (!document.querySelector('.mode-switch-btn.is-portfolio')) {
-      const storeUrl = new URL(window.location.href);
-      storeUrl.searchParams.set('mode', 'store');
-
-      const btn = document.createElement('a');
-      btn.href = storeUrl.toString();
-      btn.className = 'mode-switch-btn is-portfolio';
-      btn.innerHTML = 'アプリストア表示に切替';
+      const link = document.createElement('a');
+      link.href = getStoreUrl();
+      link.className = 'mode-switch-btn is-portfolio';
+      link.style.cssText = 'display:inline-flex; align-items:center; gap:6px;';
+      link.innerHTML = 'アプリストア表示に切替';
 
       const guideTarget =
         document.querySelector('#installGuide, .install-guide') ||
-        Array.from(document.querySelectorAll('button, a')).find(el =>
+        Array.from(document.querySelectorAll('button, a')).find((el) =>
           /導入方法|install guide/i.test(el.textContent || '')
         );
 
-      let placed = false;
       if (guideTarget && guideTarget.parentElement) {
-        guideTarget.insertAdjacentElement('afterend', btn);
-        placed = true;
+        guideTarget.insertAdjacentElement('afterend', link);
       } else {
         const header = document.querySelector('header');
         if (header) {
-          header.insertAdjacentElement('afterend', btn);
-          placed = true;
-        }
-      }
-
-      if (placed) {
-        const defaultBtn = createDefaultButton();
-        if (defaultBtn) {
-          btn.insertAdjacentElement('afterend', defaultBtn);
+          header.insertAdjacentElement('afterend', link);
         }
       }
     }
   }
-
-  updateDefaultButtons();
 })();
 
 

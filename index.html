@@ -2640,6 +2640,36 @@ if (heading) {
     (function () {
   const url = new URL(window.location.href);
   const isStore = url.searchParams.get('mode') === 'store';
+  const DEFAULT_MODE_KEY = 'pwaDefaultMode';
+
+  function getCurrentMode() {
+    return isStore ? 'store' : 'portfolio';
+  }
+
+  function updateDefaultBtnText(btn) {
+    const saved = localStorage.getItem(DEFAULT_MODE_KEY) || 'portfolio';
+    const current = getCurrentMode();
+    btn.innerHTML = current === saved
+      ? '<i class="fa-solid fa-thumbtack"></i> デフォルトに設定中'
+      : '<i class="fa-solid fa-thumbtack"></i> このモードをデフォルトにする';
+  }
+
+  function createDefaultButton() {
+    if (document.querySelector('.mode-default-btn')) return null;
+
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'mode-default-btn';
+    btn.style.cssText = 'margin-top:8px; width:100%; justify-content:center; box-sizing:border-box; cursor:pointer;';
+    updateDefaultBtnText(btn);
+
+    btn.addEventListener('click', () => {
+      localStorage.setItem(DEFAULT_MODE_KEY, getCurrentMode());
+      updateDefaultBtnText(btn);
+    });
+
+    return btn;
+  }
 
   // ストアモード時：ドロワーの一番下に通常ポートフォリオへ戻るボタンを追加
   if (isStore) {
@@ -2656,6 +2686,13 @@ if (heading) {
         </a>
       `;
       drawer.append(wrap);
+
+      // ストア切替ボタンの下にデフォルト設定ボタンを追加
+      const defaultBtn = createDefaultButton();
+      if (defaultBtn) {
+        const switchLink = wrap.querySelector('.mode-switch-btn');
+        switchLink.insertAdjacentElement('afterend', defaultBtn);
+      }
     }
   } else {
     // 通常版（ポートフォリオ）時：導入方法付近（なければヘッダー下）にストア切替ボタンを追加
@@ -2674,11 +2711,24 @@ if (heading) {
           /導入方法|install guide/i.test(el.textContent || '')
         );
 
+      let placed = false;
       if (guideTarget && guideTarget.parentElement) {
         guideTarget.insertAdjacentElement('afterend', btn);
+        placed = true;
       } else {
         const header = document.querySelector('header');
-        if (header) header.insertAdjacentElement('afterend', btn);
+        if (header) {
+          header.insertAdjacentElement('afterend', btn);
+          placed = true;
+        }
+      }
+
+      // ポートフォリオ切替ボタンのすぐ下にデフォルト設定ボタンを追加
+      if (placed) {
+        const defaultBtn = createDefaultButton();
+        if (defaultBtn) {
+          btn.insertAdjacentElement('afterend', defaultBtn);
+        }
       }
     }
   }

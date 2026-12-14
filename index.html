@@ -19,18 +19,18 @@
   const url = new URL(window.location.href);
   const mode = url.searchParams.get('mode');
 
-  // 明示的に portfolio が指定されているか、今回のセッションでポートフォリオへ切り替えた場合は何もしない
-  if (mode === 'portfolio' || sessionStorage.getItem(FORCE_PORTFOLIO_KEY) === '1') {
-    return;
-  }
-
-  // すでに store モードなら何もしない
+  // すでに ?mode=store ならそのまま開く
   if (mode === 'store') {
     return;
   }
 
-  // パラメータ指定がなく、デフォルトが store のときだけストアへ開く
-  if (localStorage.getItem(DEFAULT_MODE_KEY) === 'store') {
+  // このセッションでポートフォリオへ切り替えた目印があるときはストアへ飛ばさない
+  if (sessionStorage.getItem(FORCE_PORTFOLIO_KEY) === '1') {
+    return;
+  }
+
+  // mode 指定がなく、デフォルトが store のときだけストアへ開く
+  if (!mode && localStorage.getItem(DEFAULT_MODE_KEY) === 'store') {
     url.searchParams.set('mode', 'store');
     window.location.replace(url.toString());
   }

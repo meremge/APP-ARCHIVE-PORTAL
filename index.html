@@ -2652,7 +2652,7 @@ if (heading) {
   }
 })();
 
- (function () {
+(function () {
   const DEFAULT_MODE_KEY = 'pwaDefaultMode';
   const url = new URL(window.location.href);
   const isStore = url.searchParams.get('mode') === 'store';
@@ -2678,18 +2678,11 @@ if (heading) {
     btn.style.cssText = 'margin-top:8px; width:100%; justify-content:center; box-sizing:border-box; cursor:pointer;';
     updateDefaultBtnText(btn);
 
-    btn.addEventListener('click', () => {
-      const nextMode = getCurrentMode();
-      localStorage.setItem(DEFAULT_MODE_KEY, nextMode);
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      localStorage.setItem(DEFAULT_MODE_KEY, getCurrentMode());
       updateDefaultBtnText(btn);
-
-      const targetUrl = new URL(window.location.href);
-      if (nextMode === 'store') {
-        targetUrl.searchParams.set('mode', 'store');
-      } else {
-        targetUrl.searchParams.delete('mode');
-      }
-      window.location.href = targetUrl.toString();
     });
 
     return btn;

@@ -2670,12 +2670,21 @@ if (heading) {
     return isStore ? 'store' : 'portfolio';
   }
 
-  function updateDefaultBtnText(btn) {
-    const saved = localStorage.getItem(DEFAULT_MODE_KEY) || 'portfolio';
+  function getSavedDefaultMode() {
+    const val = localStorage.getItem(DEFAULT_MODE_KEY);
+    return val === 'store' ? 'store' : 'portfolio';
+  }
+
+  function refreshAllDefaultButtons() {
+    const saved = getSavedDefaultMode();
     const current = getCurrentMode();
-    btn.innerHTML = current === saved
-      ? '<i class="fa-solid fa-thumbtack"></i> デフォルトに設定中'
-      : '<i class="fa-solid fa-thumbtack"></i> このモードをデフォルトにする';
+    const isDefault = saved === current;
+
+    document.querySelectorAll('.mode-default-btn').forEach((btn) => {
+      btn.innerHTML = isDefault
+        ? '<i class="fa-solid fa-thumbtack"></i> デフォルトに設定中'
+        : '<i class="fa-solid fa-thumbtack"></i> このモードをデフォルトにする';
+    });
   }
 
   function createDefaultButton() {
@@ -2685,13 +2694,12 @@ if (heading) {
     btn.type = 'button';
     btn.className = 'mode-default-btn';
     btn.style.cssText = 'margin-top:8px; width:100%; justify-content:center; box-sizing:border-box; cursor:pointer;';
-    updateDefaultBtnText(btn);
 
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       localStorage.setItem(DEFAULT_MODE_KEY, getCurrentMode());
-      updateDefaultBtnText(btn);
+      refreshAllDefaultButtons();
     });
 
     return btn;
@@ -2714,8 +2722,7 @@ if (heading) {
 
       const defaultBtn = createDefaultButton();
       if (defaultBtn) {
-        const switchLink = wrap.querySelector('.mode-switch-btn');
-        switchLink.insertAdjacentElement('afterend', defaultBtn);
+        wrap.querySelector('.mode-switch-btn').insertAdjacentElement('afterend', defaultBtn);
       }
     }
   } else {
@@ -2754,7 +2761,10 @@ if (heading) {
       }
     }
   }
+
+  refreshAllDefaultButtons();
 })();
+
 
     (function () {
   const urlParams = new URLSearchParams(window.location.search);

@@ -16,16 +16,11 @@
 (function () {
   const DEFAULT_MODE_KEY = 'pwaDefaultMode';
   const url = new URL(window.location.href);
-  const mode = url.searchParams.get('mode');
 
-  // すでに ?mode=store ならそのまま開く
-  if (mode === 'store') return;
-
-  // URLに他のパラメータや mode 以外の指定がある場合も、勝手に書き換えない
+  // URLに mode パラメータがすでにある場合はそのまま開く（デフォルト設定は勝手に変えない）
   if (url.searchParams.has('mode')) return;
 
-  // パラメータなし（ポートフォリオの素のURL）で開かれたとき、
-  // デフォルトが 'store' になっていれば ?mode=store へ切り替える
+  // ユーザーが「デフォルトにする」ボタンで明示保存した場合のみ、ストアへ遷移
   if (localStorage.getItem(DEFAULT_MODE_KEY) === 'store') {
     url.searchParams.set('mode', 'store');
     window.location.replace(url.toString());

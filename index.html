@@ -2662,130 +2662,130 @@ if (heading) {
   }
 })();
 
-(function () {
+    (function () {
   const DEFAULT_MODE_KEY = 'pwaDefaultMode';
-  const url = new URL(window.location.href);
-  const isStore = url.searchParams.get('mode') === 'store';
+  const FORCE_PORTFOLIO_KEY = 'pwaForcePortfolio';
 
-  function getCurrentMode() {
-    return isStore ? 'store' : 'portfolio';
+  function isStoreMode() {
+    return new URL(window.location.href).searchParams.get('mode') === 'store';
   }
 
-  // 保存がなければ必ず 'portfolio' をデフォルト扱い
   function getSavedDefaultMode() {
     return localStorage.getItem(DEFAULT_MODE_KEY) === 'store' ? 'store' : 'portfolio';
   }
 
+  function goPortfolio() {
+    sessionStorage.setItem(FORCE_PORTFOLIO_KEY, '1');
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('mode', 'portfolio');
+    window.location.href = nextUrl.toString();
+  }
+
+  function goStore() {
+    sessionStorage.removeItem(FORCE_PORTFOLIO_KEY);
+    const nextUrl = new URL(window.location.href);
+    nextUrl.searchParams.set('mode', 'store');
+    window.location.href = nextUrl.toString();
+  }
+
   function updateDefaultButtonText(btn) {
-    const isDefault = getSavedDefaultMode() === getCurrentMode();
+    const current = isStoreMode() ? 'store' : 'portfolio';
+    const isDefault = getSavedDefaultMode() === current;
     btn.innerHTML = isDefault
       ? '<i class="fa-solid fa-thumbtack"></i> デフォルトに設定中'
       : '<i class="fa-solid fa-thumbtack"></i> このモードをデフォルトにする';
   }
 
-  function refreshAllDefaultButtons() {
-    document.querySelectorAll('.mode-default-btn').forEach(updateDefaultButtonText);
-  }
-
-  // 切替ボタンと同じクラスとスタイルを引き継いで下に作る
-  function createDefaultButtonFromSwitch(switchBtn) {
+  function createDefaultButton(switchEl) {
     const btn = document.createElement('button');
     btn.type = 'button';
-
-    const inheritedClasses = Array.from(switchBtn.classList).filter(
+    const inheritedClasses = Array.from(switchEl.classList).filter(
       (c) => c !== 'drawer-footer-switch'
     );
     btn.className = [...inheritedClasses, 'mode-default-btn'].join(' ');
-
-    if (switchBtn.style.cssText) {
-      btn.style.cssText = switchBtn.style.cssText;
+    if (switchEl.style.cssText) {
+      btn.style.cssText = switchEl.style.cssText;
     }
     btn.style.marginTop = '8px';
     btn.style.cursor = 'pointer';
-
     updateDefaultButtonText(btn);
 
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      localStorage.setItem(DEFAULT_MODE_KEY, getCurrentMode());
-      refreshAllDefaultButtons();
+      const current = isStoreMode() ? 'store' : 'portfolio';
+      localStorage.setItem(DEFAULT_MODE_KEY, current);
+      document.querySelectorAll('.mode-default-btn').forEach(updateDefaultButtonText);
     });
 
-    switchBtn.insertAdjacentElement('afterend', btn);
     return btn;
   }
 
-  function getPortfolioUrl() {
-    const nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.delete('mode');
-    return nextUrl.toString();
-  }
+  function initButtons() {
+    if (isStoreMode()) {
+      const drawer = document.querySelector('.store-drawer');
+      if (drawer && !drawer.querySelector('.drawer-footer-switch')) {
+        const wrap = document.createElement('div');
+        wrap.className = 'drawer-footer-switch';
 
-  function getStoreUrl() {
-    const nextUrl = new URL(window.location.href);
-    nextUrl.searchParams.set('mode', 'store');
-    return nextUrl.toString();
-  }
+        const switchBtn = document.createElement('button');
+        switchBtn.type = 'button';
+        switchBtn.className = 'mode-switch-btn';
+        switchBtn.style.cssText = 'width:100%; justify-content:center; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px; cursor:pointer;';
+        switchBtn.innerHTML = '<i class="fa-solid fa-code"></i> ポートフォリオ表示に切替';
 
-  if (isStore) {
-    const drawer = document.querySelector('.store-drawer');
-    if (drawer && !drawer.querySelector('.drawer-footer-switch')) {
-      const wrap = document.createElement('div');
-      wrap.className = 'drawer-footer-switch';
+        switchBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          goPortfolio();
+        });
 
-      const link = document.createElement('a');
-      link.href = getPortfolioUrl();
-      link.className = 'mode-switch-btn';
-      link.style.cssText = 'width:100%; justify-content:center; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px;';
-      link.innerHTML = '<i class="fa-solid fa-code"></i> ポートフォリオ表示に切替';
+        const defaultBtn = createDefaultButton(switchBtn);
+        wrap.append(switchBtn, defaultBtn);
+        drawer.append(wrap);
+      }
+    } else {
+      if (!document.querySelector('.mode-switch-btn.is-portfolio')) {
+        const switchBtn = document.createElement('button');
+        switchBtn.type = 'button';
+        switchBtn.className = 'mode-switch-btn is-portfolio';
+        switchBtn.style.cssText = 'display:inline-flex; align-items:center; gap:6px; cursor:pointer;';
+        switchBtn.innerHTML = 'アプリストア表示に切替';
 
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        window.location.assign(getPortfolioUrl());
-      });
+        switchBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          goStore();
+        });
 
-      wrap.append(link);
-      createDefaultButtonFromSwitch(link);
-      drawer.append(wrap);
-    }
-  } else {
-    if (!document.querySelector('.mode-switch-btn.is-portfolio')) {
-      const link = document.createElement('a');
-      link.href = getStoreUrl();
-      link.className = 'mode-switch-btn is-portfolio';
-      link.style.cssText = 'display:inline-flex; align-items:center; gap:6px;';
-      link.innerHTML = 'アプリストア表示に切替';
+        const defaultBtn = createDefaultButton(switchBtn);
 
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        window.location.assign(getStoreUrl());
-      });
+        const guideTarget =
+          document.querySelector('#installGuide, .install-guide') ||
+          Array.from(document.querySelectorAll('button, a')).find((el) =>
+            /導入方法|install guide/i.test(el.textContent || '')
+          );
 
-      const guideTarget =
-        document.querySelector('#installGuide, .install-guide') ||
-        Array.from(document.querySelectorAll('button, a')).find((el) =>
-          /導入方法|install guide/i.test(el.textContent || '')
-        );
-
-      if (guideTarget && guideTarget.parentElement) {
-        guideTarget.insertAdjacentElement('afterend', link);
-        createDefaultButtonFromSwitch(link);
-      } else {
-        const header = document.querySelector('header');
-        if (header) {
-          header.insertAdjacentElement('afterend', link);
-          createDefaultButtonFromSwitch(link);
+        if (guideTarget && guideTarget.parentElement) {
+          guideTarget.insertAdjacentElement('afterend', switchBtn);
+          switchBtn.insertAdjacentElement('afterend', defaultBtn);
+        } else {
+          const header = document.querySelector('header');
+          if (header) {
+            header.insertAdjacentElement('afterend', switchBtn);
+            switchBtn.insertAdjacentElement('afterend', defaultBtn);
+          }
         }
       }
     }
   }
 
-  refreshAllDefaultButtons();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initButtons);
+  } else {
+    initButtons();
+  }
 })();
-
 
     (function () {
   const urlParams = new URLSearchParams(window.location.search);

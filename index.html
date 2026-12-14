@@ -2654,7 +2654,7 @@ if (heading) {
   }
 })();
 
-    (function () {
+(function () {
   const DEFAULT_MODE_KEY = 'pwaDefaultMode';
   const url = new URL(window.location.href);
   const isStore = url.searchParams.get('mode') === 'store';
@@ -2679,18 +2679,16 @@ if (heading) {
     document.querySelectorAll('.mode-default-btn').forEach(updateDefaultButtonText);
   }
 
-  // 切替ボタン（switchBtn）と同じクラスとスタイルを引き継いで下に作る
+  // 切替ボタンと同じクラスとスタイルを引き継いで下に作る
   function createDefaultButtonFromSwitch(switchBtn) {
     const btn = document.createElement('button');
     btn.type = 'button';
 
-    // mode-switch-btn と is-portfolio などのクラスをそのまま引き継ぐ
     const inheritedClasses = Array.from(switchBtn.classList).filter(
       (c) => c !== 'drawer-footer-switch'
     );
     btn.className = [...inheritedClasses, 'mode-default-btn'].join(' ');
 
-    // 切替ボタンと同じ inline style を引き継ぎつつ、上の余白だけ足す
     if (switchBtn.style.cssText) {
       btn.style.cssText = switchBtn.style.cssText;
     }
@@ -2734,6 +2732,12 @@ if (heading) {
       link.style.cssText = 'width:100%; justify-content:center; box-sizing:border-box; display:inline-flex; align-items:center; gap:6px;';
       link.innerHTML = '<i class="fa-solid fa-code"></i> ポートフォリオ表示に切替';
 
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        window.location.assign(getPortfolioUrl());
+      });
+
       wrap.append(link);
       createDefaultButtonFromSwitch(link);
       drawer.append(wrap);
@@ -2745,6 +2749,12 @@ if (heading) {
       link.className = 'mode-switch-btn is-portfolio';
       link.style.cssText = 'display:inline-flex; align-items:center; gap:6px;';
       link.innerHTML = 'アプリストア表示に切替';
+
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        window.location.assign(getStoreUrl());
+      });
 
       const guideTarget =
         document.querySelector('#installGuide, .install-guide') ||

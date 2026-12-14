@@ -18,24 +18,26 @@
   const FORCE_PORTFOLIO_KEY = 'pwaForcePortfolio';
   const url = new URL(window.location.href);
   const mode = url.searchParams.get('mode');
+  const hasSearchQuery = url.searchParams.has('q');
 
   // すでに ?mode=store ならそのまま開く
   if (mode === 'store') {
     return;
   }
 
-  // このセッションでポートフォリオへ切り替えた目印があるときはストアへ飛ばさない
-  if (sessionStorage.getItem(FORCE_PORTFOLIO_KEY) === '1') {
+  // 検索クエリ（?q=）付きで開かれたときや、ポートフォリオへ切り替えた直後はストアへ飛ばさない
+  if (hasSearchQuery || sessionStorage.getItem(FORCE_PORTFOLIO_KEY) === '1') {
     return;
   }
 
-  // mode 指定がなく、デフォルトが store のときだけストアへ開く
+  // mode 指定も検索クエリもなく、デフォルトが store のときだけストアへ開く
   if (!mode && localStorage.getItem(DEFAULT_MODE_KEY) === 'store') {
     url.searchParams.set('mode', 'store');
     window.location.replace(url.toString());
   }
 })();
 </script>
+
 
   <style>
     :root {

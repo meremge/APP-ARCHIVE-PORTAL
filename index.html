@@ -14,11 +14,14 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script>
 (function () {
+  const DEFAULT_MODE_KEY = 'pwaDefaultMode';
   const url = new URL(window.location.href);
-  if (url.searchParams.has('mode')) return;
-  if (sessionStorage.getItem('modeSwitched') === '1') return;
 
-  if (localStorage.getItem('pwaDefaultMode') === 'store') {
+  // すでに ?mode=store が付いている場合はそのままストアを開く
+  if (url.searchParams.get('mode') === 'store') return;
+
+  // パラメータなしで開かれたとき、デフォルトが 'store' に設定されていればストアへ開く
+  if (!url.searchParams.has('mode') && localStorage.getItem(DEFAULT_MODE_KEY) === 'store') {
     url.searchParams.set('mode', 'store');
     window.location.replace(url.toString());
   }
@@ -2659,8 +2662,10 @@ if (heading) {
     return isStore ? 'store' : 'portfolio';
   }
 
+  // 未保存（一番最初の初期状態）は必ず 'portfolio' をデフォルトとする
   function getSavedDefaultMode() {
-    return localStorage.getItem(DEFAULT_MODE_KEY) === 'store' ? 'store' : 'portfolio';
+    const saved = localStorage.getItem(DEFAULT_MODE_KEY);
+    return saved === 'store' ? 'store' : 'portfolio';
   }
 
   function updateDefaultButtons() {
@@ -2683,8 +2688,18 @@ if (heading) {
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      localStorage.setItem(DEFAULT_MODE_KEY, getCurrentMode());
-      updateDefaultButtons();
+
+      const nextMode = getCurrentMode();
+      localStorage.setItem(DEFAULT_MODE_KEY, nextMode);
+
+      // 押したモードがそのままデフォルトとして開かれるURLへ移動する
+      const targetUrl = new URL(window.location.href);
+      if (nextMode === 'store') {
+        targetUrl.searchParams.set('mode', 'store');
+      } else {
+        targetUrl.searchParams.delete('mode');
+      }
+      window.location.href = targetUrl.toString();
     });
 
     return btn;
@@ -2705,14 +2720,9 @@ if (heading) {
       `;
       drawer.append(wrap);
 
-      const switchLink = wrap.querySelector('.mode-switch-btn');
-      switchLink.addEventListener('click', () => {
-        sessionStorage.setItem('modeSwitched', '1');
-      });
-
       const defaultBtn = createDefaultButton();
       if (defaultBtn) {
-        switchLink.insertAdjacentElement('afterend', defaultBtn);
+        wrap.querySelector('.mode-switch-btn').insertAdjacentElement('afterend', defaultBtn);
       }
     }
   } else {
@@ -2724,9 +2734,6 @@ if (heading) {
       btn.href = storeUrl.toString();
       btn.className = 'mode-switch-btn is-portfolio';
       btn.innerHTML = 'アプリストア表示に切替';
-      btn.addEventListener('click', () => {
-        sessionStorage.setItem('modeSwitched', '1');
-      });
 
       const guideTarget =
         document.querySelector('#installGuide, .install-guide') ||
@@ -2757,7 +2764,6 @@ if (heading) {
 
   updateDefaultButtons();
 })();
-
 
 
     (function () {

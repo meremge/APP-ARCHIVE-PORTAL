@@ -14,22 +14,11 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
   <script>
 (function () {
-  const DEFAULT_MODE_KEY = 'pwaDefaultMode';
-  const SESSION_CHECKED_KEY = 'pwaModeChecked';
   const url = new URL(window.location.href);
+  if (url.searchParams.has('mode')) return;
+  if (sessionStorage.getItem('modeSwitched') === '1') return;
 
-  // すでに ?mode=store が付いているなら何もしない
-  if (url.searchParams.has('mode')) {
-    sessionStorage.setItem(SESSION_CHECKED_KEY, '1');
-    return;
-  }
-
-  // 同じタブ内で2回目以降（切替ボタンで戻った時など）は絶対にリダイレクトしない
-  if (sessionStorage.getItem(SESSION_CHECKED_KEY) === '1') return;
-  sessionStorage.setItem(SESSION_CHECKED_KEY, '1');
-
-  // 新しく開いた最初の1回だけ、デフォルトが 'store' ならストアへ移動
-  if (localStorage.getItem(DEFAULT_MODE_KEY) === 'store') {
+  if (localStorage.getItem('pwaDefaultMode') === 'store') {
     url.searchParams.set('mode', 'store');
     window.location.replace(url.toString());
   }
@@ -2671,15 +2660,11 @@ if (heading) {
   }
 
   function getSavedDefaultMode() {
-    const val = localStorage.getItem(DEFAULT_MODE_KEY);
-    return val === 'store' ? 'store' : 'portfolio';
+    return localStorage.getItem(DEFAULT_MODE_KEY) === 'store' ? 'store' : 'portfolio';
   }
 
-  function refreshAllDefaultButtons() {
-    const saved = getSavedDefaultMode();
-    const current = getCurrentMode();
-    const isDefault = saved === current;
-
+  function updateDefaultButtons() {
+    const isDefault = getSavedDefaultMode() === getCurrentMode();
     document.querySelectorAll('.mode-default-btn').forEach((btn) => {
       btn.innerHTML = isDefault
         ? '<i class="fa-solid fa-thumbtack"></i> デフォルトに設定中'
@@ -2693,13 +2678,13 @@ if (heading) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'mode-default-btn';
-    btn.style.cssText = 'margin-top:8px; width:100%; justify-content:center; box-sizing:border-box; cursor:pointer;';
+    btn.style.cssText = 'margin-top:8px; width:100%; justify-content:center; box-sizing:border-box; cursor:pointer; position:relative; z-index:10;';
 
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       localStorage.setItem(DEFAULT_MODE_KEY, getCurrentMode());
-      refreshAllDefaultButtons();
+      updateDefaultButtons();
     });
 
     return btn;
@@ -2720,9 +2705,14 @@ if (heading) {
       `;
       drawer.append(wrap);
 
+      const switchLink = wrap.querySelector('.mode-switch-btn');
+      switchLink.addEventListener('click', () => {
+        sessionStorage.setItem('modeSwitched', '1');
+      });
+
       const defaultBtn = createDefaultButton();
       if (defaultBtn) {
-        wrap.querySelector('.mode-switch-btn').insertAdjacentElement('afterend', defaultBtn);
+        switchLink.insertAdjacentElement('afterend', defaultBtn);
       }
     }
   } else {
@@ -2734,6 +2724,9 @@ if (heading) {
       btn.href = storeUrl.toString();
       btn.className = 'mode-switch-btn is-portfolio';
       btn.innerHTML = 'アプリストア表示に切替';
+      btn.addEventListener('click', () => {
+        sessionStorage.setItem('modeSwitched', '1');
+      });
 
       const guideTarget =
         document.querySelector('#installGuide, .install-guide') ||
@@ -2762,8 +2755,9 @@ if (heading) {
     }
   }
 
-  refreshAllDefaultButtons();
+  updateDefaultButtons();
 })();
+
 
 
     (function () {

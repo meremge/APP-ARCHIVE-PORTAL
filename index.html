@@ -15,18 +15,27 @@
   <script>
 (function () {
   const DEFAULT_MODE_KEY = 'pwaDefaultMode';
+  const SESSION_CHECKED_KEY = 'pwaModeChecked';
   const url = new URL(window.location.href);
 
-  // URLに mode パラメータがすでにある場合はそのまま開く（デフォルト設定は勝手に変えない）
-  if (url.searchParams.has('mode')) return;
+  // すでに ?mode=store が付いているなら何もしない
+  if (url.searchParams.has('mode')) {
+    sessionStorage.setItem(SESSION_CHECKED_KEY, '1');
+    return;
+  }
 
-  // ユーザーが「デフォルトにする」ボタンで明示保存した場合のみ、ストアへ遷移
+  // 同じタブ内で2回目以降（切替ボタンで戻った時など）は絶対にリダイレクトしない
+  if (sessionStorage.getItem(SESSION_CHECKED_KEY) === '1') return;
+  sessionStorage.setItem(SESSION_CHECKED_KEY, '1');
+
+  // 新しく開いた最初の1回だけ、デフォルトが 'store' ならストアへ移動
   if (localStorage.getItem(DEFAULT_MODE_KEY) === 'store') {
     url.searchParams.set('mode', 'store');
     window.location.replace(url.toString());
   }
 })();
 </script>
+
   <style>
     :root {
       --bg-color: #07090e;

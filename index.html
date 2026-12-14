@@ -2657,10 +2657,10 @@ if (heading) {
   }
 })();
 
-    (function () {
+ (function () {
+  const DEFAULT_MODE_KEY = 'pwaDefaultMode';
   const url = new URL(window.location.href);
   const isStore = url.searchParams.get('mode') === 'store';
-  const DEFAULT_MODE_KEY = 'pwaDefaultMode';
 
   function getCurrentMode() {
     return isStore ? 'store' : 'portfolio';
@@ -2684,14 +2684,22 @@ if (heading) {
     updateDefaultBtnText(btn);
 
     btn.addEventListener('click', () => {
-      localStorage.setItem(DEFAULT_MODE_KEY, getCurrentMode());
+      const nextMode = getCurrentMode();
+      localStorage.setItem(DEFAULT_MODE_KEY, nextMode);
       updateDefaultBtnText(btn);
+
+      const targetUrl = new URL(window.location.href);
+      if (nextMode === 'store') {
+        targetUrl.searchParams.set('mode', 'store');
+      } else {
+        targetUrl.searchParams.delete('mode');
+      }
+      window.location.href = targetUrl.toString();
     });
 
     return btn;
   }
 
-  // ストアモード時：ドロワーの一番下に通常ポートフォリオへ戻るボタンを追加
   if (isStore) {
     const drawer = document.querySelector('.store-drawer');
     if (drawer && !drawer.querySelector('.drawer-footer-switch')) {
@@ -2707,7 +2715,6 @@ if (heading) {
       `;
       drawer.append(wrap);
 
-      // ストア切替ボタンの下にデフォルト設定ボタンを追加
       const defaultBtn = createDefaultButton();
       if (defaultBtn) {
         const switchLink = wrap.querySelector('.mode-switch-btn');
@@ -2715,7 +2722,6 @@ if (heading) {
       }
     }
   } else {
-    // 通常版（ポートフォリオ）時：導入方法付近（なければヘッダー下）にストア切替ボタンを追加
     if (!document.querySelector('.mode-switch-btn.is-portfolio')) {
       const storeUrl = new URL(window.location.href);
       storeUrl.searchParams.set('mode', 'store');
@@ -2743,7 +2749,6 @@ if (heading) {
         }
       }
 
-      // ポートフォリオ切替ボタンのすぐ下にデフォルト設定ボタンを追加
       if (placed) {
         const defaultBtn = createDefaultButton();
         if (defaultBtn) {
@@ -2753,6 +2758,7 @@ if (heading) {
     }
   }
 })();
+
     (function () {
   const urlParams = new URLSearchParams(window.location.search);
   if (urlParams.get('mode') !== 'store') return;

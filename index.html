@@ -17,9 +17,19 @@
   const DEFAULT_MODE_KEY = 'pwaDefaultMode';
   const url = new URL(window.location.href);
 
+  // ?mode=portfolio で開かれた場合は、デフォルト設定もポートフォリオに戻す
+  if (url.searchParams.get('mode') === 'portfolio') {
+    localStorage.setItem(DEFAULT_MODE_KEY, 'portfolio');
+    return;
+  }
+
   if (url.searchParams.has('mode')) return;
 
+  // 今回のタブで一度自動リダイレクト済みならループ防止で止める
+  if (sessionStorage.getItem('autoStoreRedirected') === '1') return;
+
   if (localStorage.getItem(DEFAULT_MODE_KEY) === 'store') {
+    sessionStorage.setItem('autoStoreRedirected', '1');
     url.searchParams.set('mode', 'store');
     window.location.replace(url.toString());
   }

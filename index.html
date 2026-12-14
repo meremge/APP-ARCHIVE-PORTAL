@@ -16,17 +16,19 @@
 (function () {
   const DEFAULT_MODE_KEY = 'pwaDefaultMode';
   const url = new URL(window.location.href);
+  const mode = url.searchParams.get('mode');
 
-  // すでに ?mode=store が付いている場合はそのままストアを開く
-  if (url.searchParams.get('mode') === 'store') return;
+  // 明示的に portfolio 指定されているときはストアへ飛ばさない
+  if (mode === 'portfolio' || mode === 'store') return;
 
-  // パラメータなしで開かれたとき、デフォルトが 'store' に設定されていればストアへ開く
+  // mode 指定がないときだけ、デフォルトが 'store' ならストアへ開く
   if (!url.searchParams.has('mode') && localStorage.getItem(DEFAULT_MODE_KEY) === 'store') {
     url.searchParams.set('mode', 'store');
     window.location.replace(url.toString());
   }
 })();
 </script>
+
 
   <style>
     :root {
